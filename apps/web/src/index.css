@@ -1,0 +1,73 @@
+@import "./styles/tokens.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; margin: 0; }
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+  }
+  /* visible focus everywhere, also for keyboard operation */
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+  ::selection { background: rgb(var(--accent) / 0.3); }
+  ::placeholder { color: rgb(var(--faint)); opacity: 1; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  /* dezente Scrollleisten im Theme */
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--line)) transparent; }
+}
+
+/* Reduced motion: nothing slides, spins or scales, but colour and border changes still tell the state */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow !important;
+  }
+}
+
+/* Form grid in the detail panel: two columns from about 38 rem panel width (the panel is a container) */
+.cq-grid { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 1rem; }
+.cq-span { grid-column: 1 / -1; }
+@container (min-width: 38rem) {
+  .cq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Buttons above the preview (mainarea.tsx): only their icons while the row is too narrow for the words. If the icons do not fit either, they wrap below the tabs. */
+@container (max-width: 62rem) {
+  .bar-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container (max-width: 28rem) {
+  .bar-tab { padding-inline: 0.5rem; }
+}
+
+/* Slider (ui/Choices.tsx): track filled up to the thumb, --at is its position */
+.range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 1.75rem; background: transparent; cursor: pointer; }
+.range::-webkit-slider-runnable-track { height: 0.375rem; border-radius: 99px; background: linear-gradient(to right, rgb(var(--accent-strong)) var(--at), rgb(var(--line-soft)) var(--at)); }
+.range::-moz-range-track { height: 0.375rem; border-radius: 99px; background: rgb(var(--line-soft)); }
+.range::-moz-range-progress { height: 0.375rem; border-radius: 99px; background: rgb(var(--accent-strong)); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 1.25rem; height: 1.25rem; margin-top: -0.4375rem; border: 2px solid rgb(var(--accent-strong)); border-radius: 99px; background: #fff; }
+.range::-moz-range-thumb { box-sizing: border-box; width: 1.25rem; height: 1.25rem; border: 2px solid rgb(var(--accent-strong)); border-radius: 99px; background: #fff; }
+.range:focus-visible { outline: none; }
+.range:focus-visible::-webkit-slider-thumb { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+.range:focus-visible::-moz-range-thumb { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+.range:disabled { cursor: default; opacity: 0.45; }
+
+/* Help button with the note about a new version (header.tsx). The box counts only as wide as the button, so it never wraps the header, and takes the room that is left: that decides whether the note shows its words, only its icon, or a dot on the button. */
+.help-box { flex: 1 0 0; min-width: 2rem; container: help / inline-size; }
+.news-dot { display: none; }
+@container help (max-width: 12.25rem) { .news-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@container help (max-width: 4.75rem) { .news-pill { display: none; } .news-dot { display: block; } }
+/* With the tabs in the header both texts do not fit at these widths: the draft state keeps its icon */
+@media (min-width: 1000px) and (max-width: 1239px), (min-width: 1400px) and (max-width: 1799px) {
+  .nav-top:has(.news-pill) .draft-ok { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* The overview's labels appear while the editor shrinks (guide-ui.tsx) */
+@keyframes guide-in { from { opacity: 0; } }
+.guide-in { animation: guide-in 180ms ease-out; }

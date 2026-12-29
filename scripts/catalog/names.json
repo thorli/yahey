@@ -1,0 +1,11 @@
+{
+  "service": {
+    "ical": { "name": "iCal", "docTitle": null },
+    "seerr": { "name": "Seerr", "docTitle": "Seerr Widget" },
+    "unifi_console": { "name": "UniFi Console", "docTitle": null }
+  },
+  "info": {
+    "unifi_console": { "name": "UniFi Controller", "docTitle": "Unifi Controller" },
+    "weatherapi": { "name": "WeatherAPI", "docTitle": null }
+  }
+}

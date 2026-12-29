@@ -1,0 +1,12 @@
+/* custom.css of the demo dashboard
+   https://gethomepage.dev/configs/custom-css-js/ */
+
+/* The card with "id: jellyfin-card" in services.yaml gets a thin accent ring */
+#jellyfin-card {
+  box-shadow: 0 0 0 1px #a855f7;
+}
+
+/* Slightly rounder info widgets */
+.information-widget-resource {
+  border-radius: 0.75rem;
+}

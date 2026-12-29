@@ -1,0 +1,265 @@
+---
+# ╔══════════════════════════════════════════════════════╗
+# ║ Beispieldaten für die Tests — services.yaml          ║
+# ║ Alle Namen, Adressen und Dienste sind erfunden       ║
+# ╚══════════════════════════════════════════════════════╝
+
+- 🌐 Server & Dienste:
+    - Proxy!Box:
+        icon: traefik.png
+        href: http://192.0.2.1
+        description: Zentrale Proxy!Box
+        widget:
+          type: traefik
+          url: http://192.0.2.1
+          fields: ["routers", "services", "middleware"]
+          # Hinweis: Ohne Anmeldung — die API muss
+          # im Proxy eingeschaltet sein:
+          # Einstellungen → API → Übersicht → aktivieren
+
+    - Dateiablage:
+        icon: mdi-harddisk
+        href: http://192.0.2.10:8080
+        description: Gemeinsame Dateien — Weboberfläche
+        widget:
+          type: filebrowser
+          url: http://192.0.2.10:8080
+          username: "user"
+          password: "<password>"
+          # refreshInterval: optional, in Millisekunden
+          refreshInterval: 30000
+
+    - Proxmox Knoten 1:
+        icon: sh-proxmox-light.png
+        href: https://192.0.2.11:8006
+        description: Virtuelle Maschinen
+        server: docker-remote
+        container: pve-exporter
+        widget:
+          type: proxmox
+          url: https://192.0.2.11:8006
+          node: pve1
+          username: "user"
+          password: "<password>"
+
+    - Proxmox Knoten 2:
+        icon: proxmox.png
+        href: https://192.0.2.12:8006
+        description: Virtuelle Maschinen
+        server: docker-local
+        container: pve-exporter
+        widget:
+          type: proxmox
+          url: https://192.0.2.12:8006
+          node: pve2
+          username: "user"
+          password: "<password>"
+
+- 🗂️ Dokumente & Termine:
+    - Paperless-ngx:
+        icon: paperless-ngx.png
+        href: http://192.0.2.10:8000
+        description: Eingescannte Dokumente
+        server: docker-remote
+        container: paperless
+        widget:
+          type: paperlessngx
+          url: http://192.0.2.10:8000
+          username: user
+          password: "<password>"
+
+    - Kalender:
+        icon: nextcloud.png
+        href: https://cloud.example.org:8443/#/
+        description: Termine (gemeinsam genutzt)
+        server: docker-remote
+        container: nextcloud
+
+#- 🏡 Garten:
+    - Mealie:
+        icon: mealie.png
+        href: http://192.0.2.10:9925
+        description: Rezepte
+        server: docker-remote
+        container: mealie
+        widget:
+          type: mealie
+          url: http://192.0.2.10:9925
+          key: "<key>"
+
+#- 🎲 Spiele & Basteln:
+
+          
+
+- 🎵📷 Musik-Bilder-Filme:
+    - Sonarr:
+        icon: sonarr.png
+        href: http://192.0.2.12:8989
+        description: Serien (Knoten 2)
+        server: docker-local
+        container: sonarr
+        widget:
+          type: sonarr
+          url: http://172.17.0.1:8989
+          key: "<key>"
+          enableQueue: true
+
+    - Immich:
+        icon: immich.png
+        href: http://192.0.2.12:2283
+        description: Fotos (Knoten 2)
+        server: docker-local
+        container: immich
+        widget:
+          type: immich
+          url: http://192.0.2.12:2283
+          key: "<key>"
+          version: 2      
+          
+    - Audiobookshelf:
+        icon: audiobookshelf.png
+        href: http://192.0.2.10:13378
+        description: Hörbücher (Knoten 1)
+        widget:
+          type: audiobookshelf
+          url: http://192.0.2.10:13378
+          key: <key>
+
+    - Musik:
+        icon: navidrome.png
+        href: http://192.0.2.12:4533
+        description: Musiksammlung (Knoten 2)
+        server: docker-local
+        container: navidrome
+        widget:
+          type: navidrome
+          url: http://172.17.0.1:4533
+          user: user
+          token: "<token>"
+          salt: "<salt>"
+
+    - PhotoPrism:
+        icon: photoprism.png
+        href: http://192.0.2.10:2342
+        description: Alte Alben (Knoten 1)
+        server: docker-remote
+        container: photoprism
+        widget:
+          type: photoprism
+          url: http://192.0.2.10:2342
+          username: user
+          password: "<password>"
+
+    - Bilderrahmen:
+        icon: mdi-image-frame
+        href: http://192.0.2.10:5050
+        description: Diashow im Flur (Knoten 1)
+        widget:
+          type: customapi
+          url: http://192.0.2.10:5050/api/<apikey>/frame.status/
+          mappings:
+            - field: success
+              label: Status
+              format: text
+              remap:
+                - value: true
+                  to: "✅ Online"
+                - value: false
+                  to: "❌ Offline"
+
+#    - Kavita:
+#        icon: kavita.png
+#        href: http://192.0.2.10:5000
+#        description: Comics und Mangas (Knoten 1)
+        #server: my-docker
+        #container: kavita
+#        widget:
+#          type: kavita
+#          url: http://172.17.0.1:5000
+#          key: <key>      
+#          fields: ["seriesCount"]
+                
+    - Komga-Lese-Ecke:
+        icon: komga.png
+        href: http://192.0.2.10:25600
+        description: Comics (Container)
+        server: docker-remote
+        container: komga-lese-ecke
+        widget:
+          type: komga
+          url: http://192.0.2.10:25600
+          username: user
+          password: <password>
+
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://192.0.2.10:8096
+        description: Filme und Serien (Knoten 1)
+        widget:
+          type: jellyfin
+          url: http://192.0.2.10:8096
+          key: "<key>"
+          enableBlocks: true
+          fields: ["movies", "series", "episodes"]
+          enableNowPlaying: true
+          enableUser: true # optional, defaults to false
+          enableMediaControl: true # optional, defaults to true
+          showEpisodeNumber: true # optional, defaults to false
+          expandOneStreamToTwoRows: true # optional, defaults to true
+
+- ⚙️ Betrieb:
+    - Grafana:
+        icon: grafana.png
+        href: http://192.0.2.10:3000
+        description: Messwerte (Container)
+        server: docker-remote
+        container: grafana
+        widget:
+          type: grafana
+          url: http://192.0.2.10:3000
+          username: user
+          password: "<password>"
+
+    - Gitea:
+        icon: gitea.png
+        href: http://192.0.2.10:3001
+        description: Eigene Git-Repositories (Knoten 1)
+        widget:
+          type: gitea
+          url: http://192.0.2.10:3001
+          key: "<key>"
+
+#    - Statusseite:
+#        icon: https://img.example.net/logo.webp
+#        href: https://example.net/
+#        description: Verfügbarkeit von außen
+
+    - Wetterstation:
+        icon: https://cdn.example.org/assets/static/logo.png
+        href: https://example.org/
+        description: Messwerte aus dem Garten
+        widget:
+          type: customapi
+          url: https://example.org/api?station=1&format=json&key=<key>
+          refreshInterval: 300000  # alle 5 Minuten aktualisieren
+          method: GET
+          mappings:
+            - field:
+                "@attributes": temperature
+              label: Temperatur
+              format: number
+ 
+            - field:
+                "@attributes": humidity
+              label: Feuchte
+              format: number
+ 
+            - field:
+                "@attributes": wind
+              label: Wind
+              format: number
+ 
+            - field:
+                "@attributes": rain
+              label: Regen
+              format: number

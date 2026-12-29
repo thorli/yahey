@@ -1,0 +1,15 @@
+.git
+node_modules
+**/node_modules
+**/dist
+dev
+data
+.cache
+.claude
+*.log
+*.bundle
+.env*
+*.pem
+*.key
+id_*
+.impeccable*

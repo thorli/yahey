@@ -1,0 +1,28 @@
+node_modules/
+dist/
+.env
+.claude/
+.impeccable/
+*.log
+data/
+# local notes, mockups, release files: never part of the repository
+/dev/
+/.cache/
+.impeccable-live*
+/apps/web/PRODUCT.md
+/apps/web/DESIGN.md
+/apps/web/.gitignore
+
+# Secrets and keys (never commit)
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.bundle
+
+# Backup copies and files of the operating system
+*.alt-*
+.DS_Store
+Thumbs.db

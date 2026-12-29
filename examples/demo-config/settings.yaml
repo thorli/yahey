@@ -1,0 +1,72 @@
+---
+# settings.yaml of the demo dashboard
+# https://gethomepage.dev/configs/settings/
+
+title: Demo Lab
+description: Demo dashboard for YAHEY!
+favicon: /icons/favicon.png
+
+background:
+  image: https://images.unsplash.com/photo-1502790671504-542ad42d5189?auto=format&fit=crop&w=2560&q=80
+  saturate: 100
+  brightness: 125
+  opacity: 20
+
+theme: light
+color: slate
+headerStyle: boxed
+language: en
+statusStyle: dot
+useEqualHeights: true
+maxGroupColumns: 5
+cardStyle: hairline
+hideVersion: true
+disableUpdateCheck: true
+
+# Keys for info widgets that need one (none of them is used in widgets.yaml yet)
+providers:
+  openweathermap: "{{HOMEPAGE_VAR_OPENWEATHERMAP_KEY}}"
+  finnhub: "{{HOMEPAGE_VAR_FINNHUB_KEY}}"
+
+# Type anywhere on the dashboard to search services and bookmarks
+quicklaunch:
+  provider: duckduckgo
+  searchDescriptions: true
+  showSearchSuggestions: true
+
+# Order of the groups, their layout and the tabs they sit on
+layout:
+  Media:
+    style: row
+    columns: 4
+    icon: mdi-play-circle
+    tab: Apps
+  Downloads:
+    style: row
+    columns: 2
+    icon: mdi-download
+    tab: Apps
+    initiallyCollapsed: true
+  Home & Cloud:
+    style: row
+    columns: 4
+    icon: mdi-home-heart
+    tab: Apps
+  Network:
+    icon: mdi-lan
+    tab: Infrastructure
+  Servers:
+    icon: mdi-server
+    tab: Infrastructure
+    useEqualHeights: false
+  Monitoring:
+    icon: mdi-chart-line
+    tab: Infrastructure
+  Developer:
+    tab: Links
+  Vienna:
+    tab: Links
+  Quick links:
+    header: false
+    tab: Links
+    iconsOnly: true

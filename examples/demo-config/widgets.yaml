@@ -1,0 +1,40 @@
+---
+# widgets.yaml of the demo dashboard: the info bar at the top
+# https://gethomepage.dev/configs/info-widgets/
+
+- logo:
+    icon: mdi-home-analytics
+
+- greeting:
+    text_size: xl
+    text: Demo Lab
+
+# Load of the machine homepage runs on
+- resources:
+    label: Docker VM
+    cpu: true
+    memory: true
+    disk: /
+    uptime: true
+
+- search:
+    provider: duckduckgo
+    target: _blank
+    showSearchSuggestions: true
+
+# Weather for the centre of Vienna. Open-Meteo needs no API key.
+- openmeteo:
+    label: Vienna
+    latitude: 48.2085
+    longitude: 16.3731
+    timezone: Europe/Vienna
+    units: metric
+    cache: 5
+
+- datetime:
+    text_size: xl
+    locale: en-GB
+    format:
+      timeStyle: short
+      dateStyle: medium
+      hourCycle: h23

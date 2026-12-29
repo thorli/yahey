@@ -1,0 +1,42 @@
+# Builds YAHEY! from this folder:  docker compose up -d --build
+# Then open http://localhost:8085
+# For the ready-made image and an explanation of every line see README.md.
+#
+# homepage runs on another machine? YAHEY! reaches it over SSH: delete the lines marked
+# (local) and the whole docker-proxy block.
+# Paths can be set in a .env file next to this one (see .env.example).
+services:
+  yahey:
+    build: .
+    container_name: yahey
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    environment:
+      PUID: "1000"                                                 # owner of homepage's config folder
+      PGID: "1000"
+      HPE_DOCKER_PROXY: "http://docker-proxy:2375"                 # (local) for the restart button
+      # HPE_TRUST_PROXY: "1"                                       # only behind your own reverse proxy (HTTPS)
+      # HPE_LOG_LEVEL: "debug"                                     # error, warn, info (default) or debug
+    volumes:
+      - ${YAHEY_DATA:-./data}:/data                                # account, settings, SSH key, drafts, backups
+      - ${HOMEPAGE_CONFIG:-/opt/homepage/config}:/config           # (local) homepage's whole config folder
+      # The folders that homepage has mounted as /app/public/icons and /app/public/images.
+      - ${HOMEPAGE_ICONS:-/opt/homepage/icons}:/icons              # (local)
+      - ${HOMEPAGE_IMAGES:-/opt/homepage/images}:/images           # (local)
+
+  # (local) Lets YAHEY! restart homepage without getting the Docker socket. Never add ports: here.
+  docker-proxy:
+    image: wollomatic/socket-proxy:1
+    container_name: yahey-docker-proxy
+    restart: unless-stopped
+    user: "0:0"                                                    # needed to open the Docker socket
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      SP_LISTENIP: "0.0.0.0"
+      SP_ALLOWFROM: "yahey"
+      SP_ALLOW_POST: "/containers/homepage/restart"                # name of homepage's container
+      SP_ALLOW_GET: "/containers/homepage/json"                    # the same; its answer includes homepage's environment
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro

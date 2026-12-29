@@ -1,0 +1,231 @@
+{
+ "service": {
+  "calendar": {
+   "firstDayInWeek": {
+    "o": {
+     "k": "list",
+     "v": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+     "d": "monday"
+    },
+    "was": {
+     "k": "text"
+    }
+   }
+  },
+  "coinmarketcap": {
+   "defaultinterval": {
+    "o": {
+     "k": "list",
+     "v": ["1h", "24h", "7d", "30d"],
+     "d": "1h"
+    },
+    "was": {
+     "k": "text"
+    }
+   }
+  },
+  "customapi": {
+   "display": {
+    "o": {
+     "k": "list",
+     "v": ["block", "list", "dynamic-list"],
+     "d": "block"
+    },
+    "was": {
+     "k": "text"
+    }
+   },
+   "method": {
+    "o": {
+     "k": "free",
+     "v": ["GET", "POST"],
+     "d": "GET"
+    },
+    "was": {
+     "k": "text"
+    }
+   }
+  },
+  "grafana": {
+   "alerts": {
+    "o": {
+     "k": "list",
+     "v": ["grafana", "alertmanager"],
+     "d": "grafana"
+    },
+    "was": {
+     "k": "text"
+    }
+   }
+  },
+  "komga": {
+   "version": {
+    "o": {
+     "k": "free",
+     "v": ["1", "2"],
+     "d": "1"
+    },
+    "was": null
+   }
+  },
+  "mjpeg": {
+   "fit": {
+    "o": {
+     "k": "list",
+     "v": ["contain", "cover", "fill", "none", "scale-down"],
+     "d": "contain"
+    },
+    "was": null
+   }
+  },
+  "ntfy": {
+   "key": {
+    "o": {
+     "k": "text"
+    },
+    "was": null
+   },
+   "password": {
+    "o": {
+     "k": "text"
+    },
+    "was": null
+   },
+   "username": {
+    "o": {
+     "k": "text"
+    },
+    "was": null
+   }
+  },
+  "photoprism": {
+   "key": {
+    "o": {
+     "k": "text"
+    },
+    "was": null
+   }
+  },
+  "qnap": {
+   "volume": {
+    "o": {
+     "k": "text"
+    },
+    "was": null
+   }
+  },
+  "speedtest": {
+   "version": {
+    "o": {
+     "k": "free",
+     "v": ["1", "2"],
+     "d": "1"
+    },
+    "was": {
+     "k": "text"
+    }
+   }
+  },
+  "technitium": {
+   "node": {
+    "o": {
+     "k": "free",
+     "v": ["cluster"]
+    },
+    "was": {
+     "k": "text"
+    }
+   }
+  },
+  "truenas": {
+   "nasType": {
+    "o": {
+     "k": "list",
+     "v": ["scale", "core"],
+     "d": "scale"
+    },
+    "was": {
+     "k": "text"
+    }
+   }
+  }
+ },
+ "info": {
+  "customapi": {
+   "method": {
+    "o": {
+     "k": "free",
+     "v": ["GET", "POST"],
+     "d": "GET"
+    },
+    "was": {
+     "k": "text"
+    }
+   },
+   "mappings": {
+    "o": {
+     "k": "text",
+     "e": "[{ field: key, label: Field 1 }, { field: path.to.key2, label: Field 2, format: number }]"
+    },
+    "was": null
+   }
+  },
+  "datetime": {
+   "format.timeZone": {
+    "o": {
+     "k": "text",
+     "e": "Europe/Vienna"
+    },
+    "was": null
+   },
+   "text_size": {
+    "o": {
+     "k": "list",
+     "v": ["4xl", "3xl", "2xl", "xl", "lg", "md", "sm", "xs"],
+     "d": "lg"
+    },
+    "was": {
+     "k": "list",
+     "v": ["4xl", "3xl", "2xl", "xl", "md", "sm", "xs"]
+    }
+   }
+  },
+  "glances": {
+   "disk": {
+    "o": {
+     "k": "multi"
+    },
+    "was": {
+     "k": "text"
+    }
+   },
+   "unit": {
+    "o": null,
+    "was": {
+     "k": "text"
+    }
+   },
+   "units": {
+    "o": {
+     "k": "list",
+     "v": ["metric", "imperial"],
+     "d": "metric"
+    },
+    "was": null
+   }
+  },
+  "greeting": {
+   "text_size": {
+    "o": {
+     "k": "list",
+     "v": ["4xl", "3xl", "2xl", "xl", "lg", "md", "sm", "xs"],
+     "d": "xl"
+    },
+    "was": {
+     "k": "list",
+     "v": ["4xl", "3xl", "2xl", "xl", "md", "sm", "xs"]
+    }
+   }
+  }
+ }
+}

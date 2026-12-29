@@ -1,0 +1,42 @@
+---
+# bookmarks.yaml of the demo dashboard
+# https://gethomepage.dev/configs/bookmarks/
+
+- Developer:
+    - GitHub:
+        - icon: si-github
+          href: https://github.com/
+          description: Code hosting
+    - homepage docs:
+        - abbr: HP
+          href: https://gethomepage.dev/
+          description: Configuration reference
+    - Docker Hub:
+        - icon: si-docker
+          href: https://hub.docker.com/
+
+- Vienna:
+    - Wiener Linien:
+        - abbr: WL
+          href: https://www.wienerlinien.at/
+          description: Public transport
+    - City of Vienna:
+        - icon: mdi-city
+          href: https://www.wien.gv.at/
+    - Weather:
+        - icon: mdi-weather-partly-cloudy
+          href: https://www.geosphere.at/
+
+- Quick links:
+    - Wikipedia:
+        - icon: si-wikipedia
+          href: https://www.wikipedia.org/
+    - OpenStreetMap:
+        - icon: si-openstreetmap
+          href: https://www.openstreetmap.org/
+    - YouTube:
+        - icon: si-youtube
+          href: https://www.youtube.com/
+    - Reddit:
+        - icon: si-reddit
+          href: https://www.reddit.com/r/selfhosted/

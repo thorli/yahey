@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in YAHEY! doesn't work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Don't paste API keys, passwords or tokens.** Logs and YAML files often contain them, so check both before you send them.
+        Have you found a security problem? Please [report it privately](https://github.com/thorli/yahey/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of YAHEY!
+      description: It is at the top of the help menu (the question mark).
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: How is YAHEY! connected to homepage?
+      options: [Mounted folder, SSH, Not connected yet]
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and browser
+      placeholder: Raspberry Pi 5 with Docker, homepage 2.11.0, Firefox
+  - type: textarea
+    id: yaml
+    attributes:
+      label: YAML
+      description: If it is about a file, the smallest part that shows the problem. Replace keys, passwords and addresses first.
+      render: yaml
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: From Settings → Log or `docker compose logs yahey`. Remove keys, addresses and names first.
+      render: text

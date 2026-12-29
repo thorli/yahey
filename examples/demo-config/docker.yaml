@@ -1,0 +1,23 @@
+---
+# docker.yaml of the demo dashboard
+# https://gethomepage.dev/configs/docker/
+# The names are used as "server:" in services.yaml.
+
+# The Docker VM homepage itself runs on
+local:
+  socket: /var/run/docker.sock
+
+# Media server, reached through a docker-socket-proxy
+media-host:
+  host: 192.0.2.20
+  port: 2375
+
+# Remote host with TLS client certificates
+#offsite:
+#  host: 198.51.100.7
+#  port: 2376
+#  protocol: https
+#  tls:
+#    caFile: /app/config/tls/ca.pem
+#    certFile: /app/config/tls/cert.pem
+#    keyFile: /app/config/tls/key.pem

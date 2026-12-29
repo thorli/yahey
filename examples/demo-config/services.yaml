@@ -1,0 +1,322 @@
+---
+# services.yaml of the demo dashboard
+# https://gethomepage.dev/configs/services/
+#
+# A made-up homelab. Hosts end in .home.example and addresses come from
+# 192.0.2.0/24 (reserved for documentation). Secrets are not in this file:
+# {{HOMEPAGE_VAR_...}} is replaced by homepage from environment variables.
+
+- Media:
+    - Jellyfin:
+        id: jellyfin-card # used in custom.css
+        icon: jellyfin.png
+        href: https://jellyfin.home.example
+        description: Movies, shows and music
+        server: media-host
+        container: jellyfin
+        widget:
+          type: jellyfin
+          url: http://192.0.2.20:8096
+          key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+          version: 2
+          enableBlocks: true
+          enableNowPlaying: true
+          enableUser: true
+          showEpisodeNumber: true
+          fields: ["movies", "series", "episodes"]
+
+    - Sonarr:
+        icon: sonarr.png
+        href: https://sonarr.home.example
+        description: TV series manager
+        server: media-host
+        container: sonarr
+        widget:
+          type: sonarr
+          url: http://192.0.2.20:8989
+          key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+          enableQueue: true
+          fields: ["wanted", "queued", "series"]
+          # colour the block when the queue grows
+          highlight:
+            queued:
+              numeric:
+                - level: warn
+                  when: gte
+                  value: 5
+                - level: danger
+                  when: gte
+                  value: 20
+
+    - Radarr:
+        icon: radarr.png
+        href: https://radarr.home.example
+        description: Movie manager
+        server: media-host
+        container: radarr
+        widget:
+          type: radarr
+          url: http://192.0.2.20:7878
+          key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+          fields: ["wanted", "missing", "queued", "movies"]
+
+    - Seerr:
+        icon: sh-seerr
+        href: https://requests.home.example
+        description: Media requests
+        siteMonitor: http://192.0.2.20:5055
+        widget:
+          type: seerr
+          url: http://192.0.2.20:5055
+          key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
+          fields: ["pending", "approved", "available"]
+
+    #- Lidarr:
+    #    icon: lidarr.png
+    #    href: https://lidarr.home.example
+    #    description: Music manager (not set up yet)
+
+- Downloads:
+    - qBittorrent:
+        icon: qbittorrent.png
+        href: https://torrent.home.example
+        description: BitTorrent client
+        server: media-host
+        container: qbittorrent
+        showStats: true
+        widget:
+          type: qbittorrent
+          url: http://192.0.2.20:8080
+          username: demo
+          password: "{{HOMEPAGE_VAR_QBITTORRENT_PASSWORD}}"
+          enableLeechProgress: true
+
+    - SABnzbd:
+        icon: sabnzbd.png
+        href: https://usenet.home.example
+        description: Usenet downloader
+        server: media-host
+        container: sabnzbd
+        widget:
+          type: sabnzbd
+          url: http://192.0.2.20:8081
+          key: "{{HOMEPAGE_VAR_SABNZBD_KEY}}"
+
+- Home & Cloud:
+    - Home Assistant:
+        icon: home-assistant.png
+        href: https://home.home.example
+        description: Lights, heating and sensors
+        siteMonitor: http://192.0.2.30:8123
+        widget:
+          type: homeassistant
+          url: http://192.0.2.30:8123
+          key: "{{HOMEPAGE_VAR_HOMEASSISTANT_TOKEN}}"
+          custom:
+            - state: sensor.living_room_temperature
+              label: living room
+            - state: sensor.total_power
+              label: power
+            - template: "{{ states.light|selectattr('state','equalto','on')|list|length }}"
+              label: lights on
+
+    - Nextcloud:
+        icon: nextcloud.png
+        href: https://cloud.home.example
+        description: Files, calendar and contacts
+        target: _self
+        widget:
+          type: nextcloud
+          url: https://cloud.home.example
+          key: "{{HOMEPAGE_VAR_NEXTCLOUD_TOKEN}}"
+          fields: ["freespace", "activeusers", "numfiles", "numshares"]
+
+    - Immich:
+        icon: immich.png
+        href: https://photos.home.example
+        description: Photo library
+        server: local
+        container: immich-server
+        widget:
+          type: immich
+          url: http://192.0.2.10:2283
+          key: "{{HOMEPAGE_VAR_IMMICH_KEY}}"
+          version: 2
+
+    - Paperless-ngx:
+        icon: paperless-ngx.png
+        href: https://paperless.home.example
+        description: Scanned documents
+        server: local
+        container: paperless
+        widget:
+          type: paperlessngx
+          url: http://192.0.2.10:8000
+          username: demo
+          password: "{{HOMEPAGE_VAR_PAPERLESS_PASSWORD}}"
+
+- Network:
+    - OPNsense:
+        icon: opnsense.png
+        href: https://192.0.2.1
+        description: Router and firewall
+        ping: 192.0.2.1
+        statusStyle: basic
+        widget:
+          type: opnsense
+          url: https://192.0.2.1
+          username: "{{HOMEPAGE_VAR_OPNSENSE_KEY}}"
+          password: "{{HOMEPAGE_VAR_OPNSENSE_SECRET}}"
+          wan: opt1
+          fields: ["cpu", "memory", "wanUpload", "wanDownload"]
+
+    - AdGuard Home:
+        icon: adguard-home.png
+        href: https://dns.home.example
+        description: DNS filter for the whole network
+        ping: 192.0.2.2
+        widget:
+          type: adguard
+          url: http://192.0.2.2
+          username: demo
+          password: "{{HOMEPAGE_VAR_ADGUARD_PASSWORD}}"
+
+    - Nginx Proxy Manager:
+        icon: nginx-proxy-manager.png
+        href: https://proxy.home.example
+        description: Reverse proxy and certificates
+        server: local
+        container: nginx-proxy-manager
+        widget:
+          type: npm
+          url: http://192.0.2.10:81
+          username: demo@home.example
+          password: "{{HOMEPAGE_VAR_NPM_PASSWORD}}"
+
+- Servers:
+    - Proxmox:
+        icon: proxmox.png
+        href: https://192.0.2.5:8006
+        description: Hypervisor
+        ping: 192.0.2.5
+        widget:
+          type: proxmox
+          url: https://192.0.2.5:8006
+          username: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_ID}}"
+          password: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_SECRET}}"
+          node: pve
+          fields: ["vms", "lxc", "resources.cpu", "resources.mem"]
+
+    - Docker VM:
+        icon: mdi-docker
+        description: Virtual machine 101, status from proxmox.yaml
+        proxmoxNode: pve
+        proxmoxVMID: 101
+        proxmoxType: qemu
+
+    - Portainer:
+        icon: portainer.png
+        href: https://192.0.2.10:9443
+        description: Container management
+        server: local
+        container: portainer
+        widget:
+          type: portainer
+          url: https://192.0.2.10:9443
+          env: 1
+          key: "{{HOMEPAGE_VAR_PORTAINER_KEY}}"
+          fields: ["running", "stopped", "total"]
+
+    - TrueNAS:
+        icon: truenas.png
+        href: https://nas.home.example
+        description: Storage
+        ping: 192.0.2.6
+        widget:
+          type: truenas
+          url: https://192.0.2.6
+          version: 2
+          key: "{{HOMEPAGE_VAR_TRUENAS_KEY}}"
+          enablePools: true
+          nasType: scale
+
+- Monitoring:
+    - Grafana:
+        icon: grafana.png
+        href: https://grafana.home.example
+        description: Dashboards and alerts
+        server: local
+        container: grafana
+        widget:
+          type: grafana
+          version: 2
+          url: http://192.0.2.10:3000
+          username: demo
+          password: "{{HOMEPAGE_VAR_GRAFANA_PASSWORD}}"
+
+    # Two widgets on one card
+    - Host metrics:
+        icon: glances.png
+        href: http://192.0.2.10:61208
+        description: CPU and memory of the Docker VM
+        widgets:
+          - type: glances
+            url: http://192.0.2.10:61208
+            version: 4
+            metric: cpu
+          - type: glances
+            url: http://192.0.2.10:61208
+            version: 4
+            metric: memory
+
+    # customapi with header, mappings, remap and an additional field
+    - Internet line:
+        icon: mdi-speedometer
+        href: https://status.home.example
+        description: Speed test of the last hour
+        widget:
+          type: customapi
+          url: http://192.0.2.10:8765/api/speedtest/latest
+          refreshInterval: 60000
+          method: GET
+          headers:
+            Authorization: "Bearer {{HOMEPAGE_VAR_SPEEDTEST_TOKEN}}"
+          mappings:
+            - field: status
+              label: Line
+              format: text
+              remap:
+                - value: ok
+                  to: Online
+                - any: true
+                  to: Degraded
+            - field: download
+              label: Down
+              format: float
+              suffix: " Mbit/s"
+            - field: upload
+              label: Up
+              format: float
+              suffix: " Mbit/s"
+            - field: ping
+              label: Ping
+              format: number
+              suffix: " ms"
+              additionalField:
+                field: server
+                color: theme
+                format: text
+
+    # customapi as a list that grows with the data
+    - Backup jobs:
+        icon: mdi-backup-restore
+        description: Last runs, newest first
+        widget:
+          type: customapi
+          url: http://192.0.2.6:9898/api/jobs
+          display: dynamic-list
+          mappings:
+            items: jobs
+            name: name
+            label: finished
+            limit: 3

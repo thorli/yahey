@@ -1,0 +1,18 @@
+{
+  "name": "homepage-yaml-editor",
+  "private": true,
+  "version": "1.0.0",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @hpe/web",
+    "dev:server": "npm run dev -w @hpe/server",
+    "build": "npm run build -w @hpe/web && node scripts/licenses.mjs && npm run build -w @hpe/server",
+    "test": "npm run test -w @hpe/core && npm run test -w @hpe/web && npm run test -w @hpe/server",
+    "typecheck": "npm run typecheck -w @hpe/core && npm run typecheck -w @hpe/web && npm run typecheck -w @hpe/server"
+  }
+}

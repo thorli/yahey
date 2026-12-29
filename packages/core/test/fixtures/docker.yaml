@@ -1,0 +1,14 @@
+---
+# ╔══════════════════════════════════════════════════════╗
+# ║ Beispieldaten für die Tests — docker.yaml            ║
+# ║ Ein lokaler und ein entfernter Docker-Host           ║
+# ╚══════════════════════════════════════════════════════╝
+
+# Direkt über den Docker-Socket (homepage läuft auf demselben Rechner)
+docker-local:
+  socket: /var/run/docker.sock
+
+# Anderer Rechner — über einen Docker-Proxy
+docker-remote:
+  host: 192.0.2.10
+  port: 2375

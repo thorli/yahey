@@ -1,0 +1,43 @@
+---
+# ╔══════════════════════════════════════════════════════╗
+# ║ Beispieldaten für die Tests — widgets.yaml           ║
+# ║ Info-Leiste oben                                     ║
+# ╚══════════════════════════════════════════════════════╝
+
+# Datum & Uhrzeit
+- datetime:
+    text_size: xl
+    format:
+      timeStyle: short
+      dateStyle: long
+      hourCycle: h23
+      locale: de-DE
+
+# Willkommenstext
+- greeting:
+    text_size: xl
+    text: Willkommen bei der Demo 🏠
+
+# Systeminfo
+- resources:
+    label: System
+    cpu: true
+    memory: true
+    disk: /
+    cacheInterval: 5
+
+# Wetter (Beispielort)
+- openweathermap:
+    label: Beispielstadt
+    latitude: 50.0
+    longitude: 10.0
+    units: metric
+    provider: openweathermap
+    apiKey: "<apikey>"
+    cache: 5
+
+# Suche
+- search:
+    provider: google
+    target: _blank
+    focus: false

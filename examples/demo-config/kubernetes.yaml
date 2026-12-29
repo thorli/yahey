@@ -1,0 +1,13 @@
+---
+# kubernetes.yaml of the demo dashboard
+# https://gethomepage.dev/configs/kubernetes/
+# The demo lab has no cluster, so the integration is off.
+
+mode: disabled
+
+# With a cluster:
+#mode: cluster      # homepage runs inside the cluster
+#mode: default      # use the kubeconfig in the config folder
+#ingress: true
+#traefik: false
+#gateway: false

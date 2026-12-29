@@ -1,0 +1,69 @@
+---
+# ╔══════════════════════════════════════════════════════╗
+# ║ Beispieldaten für die Tests — settings.yaml          ║
+# ║ Aussehen und Layout                                  ║
+# ╚══════════════════════════════════════════════════════╝
+
+title: Demo Dashboard
+description: Beispiel für die Tests
+
+# Hintergrund-Bild (optional — lokal oder URL)
+background: 
+  image: https://images.example.org/hintergrund?auto=format&fit=crop&w=2560&q=80 # Adresse mit Parametern
+
+
+  #blur: sm        # sm, md, lg, xl, 2xl
+  saturate: 50    # 0–100
+  brightness: 50  # 0–100
+  opacity: 50     # 0–100
+
+useEqualHeights: true
+statusStyle: "dot"
+disableUpdateCheck: true
+disableIndexing: true
+ 
+# Farbschema: dark / light
+color: stone
+
+# Theme: dark
+theme: dark
+
+# Favicon & Header-Icon
+favicon: /icons/favicon.png
+headerStyle: boxed  # underline, boxed, clean, boxedWidgets
+
+# Layout: columns pro Kategorie (optional)
+layout:
+  🌐 Server & Dienste:
+    style: row
+    columns: 4
+  🗂️ Dokumente & Termine:
+    style: row
+    columns: 3
+  🏡 Garten:
+    style: row
+    columns: 1
+  #🎲 Spiele & Basteln:
+  #  style: row
+  #  columns: 1
+  🎵📷 Musik-Bilder-Filme:
+    style: row
+    columns: 4
+  ⚙️ Betrieb:
+    style: row
+    columns: 3
+  
+
+# Schnellsuche aktivieren
+quicklaunch:
+  searchDescriptions: true
+  hideInternetSearch: false
+  showSearchSuggestions: true
+  hideVisitURL: false
+  provider: google  # oder: duckduckgo, bing, brave
+
+# Sprache
+language: en
+
+# Docker Status
+#showStats: true

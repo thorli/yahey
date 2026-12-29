@@ -1,0 +1,236 @@
+/* ==========================================================================
+   Design tokens of the editor
+   - Colours as RGB channels ("r g b"), so that Tailwind can work out opacity (bg-x/60).
+   - Every token exists for dark (default) and light (data-theme="light").
+   - The scales slate/sky/rose/emerald/amber are named as in Tailwind because older code uses those
+     classes. Their values follow the theme and are made for contrast.
+   - NOTE: in the light theme the slate scale is upside down (slate-50 is the darkest there, slate-950 the
+     lightest), so that "text-slate-100" stays "text" and "bg-slate-950" a "sunken field" in both themes.
+     New code uses the roles (bg, surface, sunken, line, fg, muted, accent), not the scales.
+   - Contrast is checked in test/tokens.test.ts.
+   ========================================================================== */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* slate: surfaces, lines, text. Dark = theme "Stone" (basalt): warm-gray anthracite.
+     In the dark tones 950 (fields, code) is as dark as 900 (ground): darker looked like holes in the panel */
+  --c-slate-50: 250 249 247;
+  --c-slate-100: 240 237 232;
+  --c-slate-200: 226 222 216;
+  --c-slate-300: 213 209 202;
+  --c-slate-400: 184 179 170;
+  --c-slate-500: 164 159 150;
+  --c-slate-600: 140 135 126;
+  --c-slate-700: 117 112 104;
+  --c-slate-800: 54 50 46;
+  --c-slate-900: 28 26 24;
+  --c-slate-950: 28 26 24;
+
+  /* Akzent (sky) */
+  --c-sky-300: 125 211 252;
+  --c-sky-400: 110 190 245;
+  --c-sky-500: 14 165 233;
+  --c-sky-600: 3 105 161;
+  --c-sky-700: 7 89 133;
+  --c-sky-900: 12 74 110;
+  --c-sky-950: 8 47 73;
+
+  /* Gefahr (rose), Erfolg (emerald), Warnung (amber) */
+  --c-rose-300: 253 164 175;
+  --c-rose-400: 251 113 133;
+  --c-rose-900: 136 19 55;
+  --c-rose-950: 76 5 25;
+  --c-emerald-400: 74 222 128;
+  --c-amber-300: 252 211 77;
+  --c-amber-400: 251 191 36;
+  --c-amber-500: 245 158 11;
+
+  /* Rollen */
+  --bg: var(--c-slate-900);
+  --surface: 41 38 35;
+  --sunken: var(--c-slate-950);
+  --line: var(--c-slate-700);
+  --line-soft: 72 68 62;
+  --fg: var(--c-slate-100);
+  --fg-2: var(--c-slate-300);
+  --muted: var(--c-slate-400);
+  --faint: var(--c-slate-500);
+  --accent: var(--c-sky-400);
+  --accent-strong: var(--c-sky-600);
+  --on-accent: 255 255 255;
+  --danger: var(--c-rose-400);
+  --success: var(--c-emerald-400);
+  --warn: var(--c-amber-400);
+
+  --shadow-pop: 0 10px 30px rgb(0 0 0 / 0.45);
+  --scrim: 2 6 23 / 0.62;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Light = theme "Stone": warm-gray, matte ground (no pure white), lighter surfaces on top,
+     darker field borders and clearly visible divider lines. */
+  --c-slate-50: 15 13 12;
+  --c-slate-100: 28 25 23;
+  --c-slate-200: 41 37 36;
+  --c-slate-300: 41 37 36;
+  --c-slate-400: 62 58 54;
+  --c-slate-500: 88 84 78;
+  --c-slate-600: 104 100 94;
+  --c-slate-700: 112 108 102;
+  --c-slate-800: 210 207 201;
+  --c-slate-900: 225 223 219;
+  --c-slate-950: 250 249 246;
+
+  --c-sky-300: 7 89 133;
+  --c-sky-400: 7 89 133;
+  --c-sky-500: 2 132 199;
+  --c-sky-600: 3 105 161;
+  --c-sky-700: 7 89 133;
+  --c-sky-900: 186 230 253;
+  --c-sky-950: 224 242 254;
+
+  --c-rose-300: 159 18 57;
+  --c-rose-400: 190 18 60;
+  --c-rose-900: 254 205 211;
+  --c-rose-950: 255 228 230;
+  --c-emerald-400: 22 101 52;
+  --c-amber-300: 133 77 14;
+  --c-amber-400: 133 77 14;
+  --c-amber-500: 217 119 6;
+
+  --surface: 240 238 234;
+  --line-soft: 172 168 160;
+  --on-accent: 255 255 255;
+
+  --shadow-pop: 0 10px 30px rgb(15 23 42 / 0.18);
+  --scrim: 15 23 42 / 0.45;
+}
+
+/* Selection ring on preview tiles. The preview has its own light or dark theme, so the ring has a value for each,
+   and both follow the tone (not the editor theme). */
+:root { --ring-on-dark: 110 190 245; --ring-on-light: 7 89 133; }
+:root[data-tone="paper"] { --ring-on-dark: 244 170 100; --ring-on-light: 154 52 18; }
+:root[data-tone="sage"] { --ring-on-dark: 110 214 170; --ring-on-light: 21 94 80; }
+
+/* ---- Tones (data-tone on <html>; "stone" is the default above, each in light and dark) ---- */
+
+/* Paper dark: espresso, chocolate brown with a golden accent */
+:root[data-theme="dark"][data-tone="paper"] {
+  --c-slate-50: 252 248 238;
+  --c-slate-100: 244 236 220;
+  --c-slate-200: 232 222 202;
+  --c-slate-300: 220 208 186;
+  --c-slate-400: 192 178 154;
+  --c-slate-500: 168 154 130;
+  --c-slate-600: 152 136 112;
+  --c-slate-700: 125 108 86;
+  --c-slate-800: 55 45 37;
+  --c-slate-900: 28 22 18;
+  --c-slate-950: 28 22 18;
+
+  --c-sky-300: 252 190 130;
+  --c-sky-400: 244 170 100;
+  --c-sky-500: 234 140 60;
+  --c-sky-600: 146 64 14;
+  --c-sky-700: 120 53 15;
+  --c-sky-900: 90 50 20;
+  --c-sky-950: 62 35 15;
+
+  --surface: 42 34 28;
+  --line-soft: 74 62 50;
+}
+
+/* Sage dark: fir forest, deep green-gray with a mint-green accent */
+:root[data-theme="dark"][data-tone="sage"] {
+  --c-slate-50: 244 249 245;
+  --c-slate-100: 232 240 234;
+  --c-slate-200: 218 229 221;
+  --c-slate-300: 202 216 206;
+  --c-slate-400: 172 190 177;
+  --c-slate-500: 154 174 160;
+  --c-slate-600: 126 148 132;
+  --c-slate-700: 100 120 106;
+  --c-slate-800: 44 58 49;
+  --c-slate-900: 22 30 25;
+  --c-slate-950: 22 30 25;
+
+  --c-sky-300: 150 230 195;
+  --c-sky-400: 110 214 170;
+  --c-sky-500: 52 180 130;
+  --c-sky-600: 21 94 80;
+  --c-sky-700: 15 75 64;
+  --c-sky-900: 25 70 55;
+  --c-sky-950: 18 48 38;
+
+  --surface: 33 44 37;
+  --line-soft: 62 78 66;
+}
+
+/* Paper: creamy sepia ground, brown lines, rust red accent */
+:root[data-theme="light"][data-tone="paper"] {
+  --c-slate-50: 20 16 10;
+  --c-slate-100: 36 30 22;
+  --c-slate-200: 56 48 36;
+  --c-slate-300: 56 48 36;
+  --c-slate-400: 78 68 52;
+  --c-slate-500: 100 88 70;
+  --c-slate-600: 116 104 84;
+  --c-slate-700: 120 106 84;
+  --c-slate-800: 218 210 192;
+  --c-slate-900: 231 224 209;
+  --c-slate-950: 251 249 243;
+
+  --c-sky-300: 154 52 18;
+  --c-sky-400: 154 52 18;
+  --c-sky-500: 180 70 30;
+  --c-sky-600: 154 52 18;
+  --c-sky-700: 124 45 18;
+  --c-sky-900: 240 205 170;
+  --c-sky-950: 248 228 205;
+
+  --surface: 245 241 231;
+  --line-soft: 190 179 156;
+}
+
+/* Sage: muted gray-green, dark green accent */
+:root[data-theme="light"][data-tone="sage"] {
+  --c-slate-50: 12 18 12;
+  --c-slate-100: 24 33 24;
+  --c-slate-200: 40 52 40;
+  --c-slate-300: 40 52 40;
+  --c-slate-400: 55 68 54;
+  --c-slate-500: 82 96 80;
+  --c-slate-600: 98 112 94;
+  --c-slate-700: 92 106 88;
+  --c-slate-800: 207 215 202;
+  --c-slate-900: 222 228 218;
+  --c-slate-950: 249 251 246;
+
+  --c-sky-300: 21 94 80;
+  --c-sky-400: 21 94 80;
+  --c-sky-500: 31 120 100;
+  --c-sky-600: 21 94 80;
+  --c-sky-700: 15 75 64;
+  --c-sky-900: 186 230 214;
+  --c-sky-950: 220 240 230;
+
+  --surface: 238 242 234;
+  --line-soft: 163 176 157;
+}
+
+/* ---- Scaling: all rem sizes grow with the root font size ----
+   16 px at 1080p, 18 px from about 1440p, 24 px at 4K. The user can make it
+   smaller or larger from there (data-scale). */
+:root {
+  --base: 16px;
+  --scale: 1;
+  font-size: calc(var(--base) * var(--scale));
+}
+@media (min-width: 2400px) { :root { --base: 18px; } }
+@media (min-width: 3200px) { :root { --base: 24px; } }
+:root[data-scale="small"] { --scale: 0.875; }
+:root[data-scale="large"] { --scale: 1.125; }
