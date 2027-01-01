@@ -414,7 +414,7 @@ function InfoList() {
         )}
         {([["info.sideLeft", left], ["info.sideRight", right]] as const).map(([key, ws]) => ws.length > 0 && (
           <section key={key}>
-            <h3 className={cx(AREA_BAR, "m-2 rounded-md")}>{t(key)}{both && <> <span className="ml-1 text-[0.8125rem] font-normal text-muted">{t(`${key}Hint`)}</span></>}</h3>
+            <h3 className={cx(AREA_BAR, "m-2 rounded-md")}>{t(key)}{both && ws === right && <> <span className="ml-1 text-[0.8125rem] font-normal text-muted">{t("info.sideRightHint")}</span></>}</h3>
             <SortableList ids={ws.map((w) => w.id)} nameOf={(id: string) => infoLabel(list.find((w) => w.id === id)?.type || id)}
               onReorder={(from: number, to: number) => setList((all) => reorderSubset(all, ws.map((w) => w.id), from, to))}>
               <ul className="px-2">

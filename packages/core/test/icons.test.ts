@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ICON_SOURCES, iconQueryInput, isIconAddress, isIconName, sanitizeIconQuery, searchIcons, simpleIconsSlug } from '../src/icons';
+import { ICON_SOURCES, iconQueryInput, isIconAddress, isIconName, parseIconName, sanitizeIconQuery, searchIcons, simpleIconsSlug } from '../src/icons';
 
 const src = (id: string) => ICON_SOURCES.find((s) => s.id === id)!;
 
@@ -7,6 +7,15 @@ describe('icon addresses', () => {
   it('tells an icon name from everything a favicon can be', () => {
     for (const n of ['sonarr.png', 'sonarr', 'mdi-home', 'si-github-#ffffff', ' sh-homepage ']) expect(isIconName(n)).toBe(true);
     for (const a of ['', '/icons/a.png', 'icons/a.png', 'https://example.com/a.png', 'data:image/png;base64,AA==', '{{HOMEPAGE_VAR_X}}', 'homepage.ico']) expect(isIconName(a)).toBe(false);
+  });
+  it('reads source and search key from an icon name', () => {
+    expect(parseIconName('mdi-shield')).toEqual({ source: 'mdi', key: 'shield' });
+    expect(parseIconName('mdi-shield-home-#ff0000')).toEqual({ source: 'mdi', key: 'shield-home' });
+    expect(parseIconName('si-github')).toEqual({ source: 'si', key: 'github' });
+    expect(parseIconName('sh-homepage.svg')).toEqual({ source: 'sh', key: 'homepage' });
+    expect(parseIconName(' home-assistant.png ')).toEqual({ source: 'png', key: 'home-assistant' });
+    expect(parseIconName('sonarr')).toEqual({ source: 'png', key: 'sonarr' });
+    for (const a of ['', '/icons/a.png', 'https://example.com/a.png', '{{HOMEPAGE_VAR_X}}']) expect(parseIconName(a)).toBeNull();
   });
   it('keeps an address while it is typed, sanitizes everything else', () => {
     for (const a of ['https:', 'https://', 'https://example.com/a_b.png?x=1', 'HTTP://nas.local:8080/i.svg', '/icons/my logo.png'.replace(' ', ''), '/']) expect(iconQueryInput(a)).toBe(a);

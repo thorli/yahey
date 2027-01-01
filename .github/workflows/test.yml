@@ -3,15 +3,16 @@ name: Test
 on:
   pull_request:
   push:
-    branches: [main]
+    # next exists only in the private copy, where the next release is collected
+    branches: [main, next]
 
 permissions:
   contents: read
 
 jobs:
   test:
-    # Not in forks and private copies
-    if: github.repository == 'thorli/yahey'
+    # Not in forks
+    if: github.repository_owner == 'thorli'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -376,7 +376,7 @@ export const DEFAULT_CONFIG: Config = {
     hideVersion: false, disableUpdateCheck: false, showStats: false, hideErrors: false, disableIndexing: false,
   },
   background: { image: "", blur: "", saturate: "", brightness: "", opacity: "" },
-  quicklaunch: { enabled: false, provider: "", url: "", target: "", suggestionUrl: "", searchDescriptions: false, hideInternetSearch: false, showSearchSuggestions: false, hideVisitURL: false, mobileButtonPosition: "" },
+  quicklaunch: { enabled: false, provider: "", url: "", target: "", suggestionUrl: "", searchDescriptions: false, hideInternetSearch: false, showSearchSuggestions: "", hideVisitURL: false, mobileButtonPosition: "" },
   providers: [],
   infoWidgets: [
     { id: uid(), type: "resources", fields: [["label", "System"], ["cpu", "true"], ["memory", "true"], ["disk", "/"]] },

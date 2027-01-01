@@ -36,7 +36,7 @@ function buildDockerYaml(cfg: Config): string {
 function buildKubernetesYaml(cfg: Config): string {
   const L: string[] = ["---", "# kubernetes.yaml", "# https://gethomepage.dev/configs/kubernetes/", ""];
   const { mode, ...flags } = cfg.kubernetes;
-  const rows = Object.entries(flags).filter(([, v]) => v !== null).map(([k, v]) => `${k}: ${v}`);
+  const rows = Object.entries(flags).filter(([, v]) => v !== null).map(([k, v]) => `${k}: ${q(v)}`);
   if (mode) rows.unshift(`mode: ${q(mode)}`);
   return L.concat(rows.length ? rows : "{}").join("\n");
 }
@@ -307,7 +307,7 @@ function buildSettingsYaml(cfg: Config): string {
     }
     if (ql.searchDescriptions) L.push("  searchDescriptions: true");
     if (ql.hideInternetSearch) L.push("  hideInternetSearch: true");
-    if (ql.showSearchSuggestions) L.push("  showSearchSuggestions: true");
+    if (ql.showSearchSuggestions) L.push(`  showSearchSuggestions: ${q(ql.showSearchSuggestions)}`);
     if (ql.hideVisitURL) L.push("  hideVisitURL: true");
     if (ql.mobileButtonPosition) L.push(`  mobileButtonPosition: ${q(ql.mobileButtonPosition)}`);
   }

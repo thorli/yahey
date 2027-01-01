@@ -3,7 +3,7 @@
 # writes the files for the GitHub release to dev/rel-<version>/.
 #
 #   scripts/build-release.sh v1.0.0          builds images, archives and SHA256SUMS
-#   scripts/build-release.sh v1.0.0 --push   also uploads the image to ghcr.io
+#   scripts/build-release.sh v1.0.0 --push   also uploads the image to ghcr.io, once the tag is on GitHub
 #
 # --push needs "docker login ghcr.io" with a token that has write:packages.
 set -eu
@@ -15,6 +15,11 @@ version=${tag#v}
 
 cd "$(git rev-parse --show-toplevel)"
 git rev-parse --verify --quiet "refs/tags/$tag^{commit}" >/dev/null || { echo "Tag $tag does not exist." >&2; exit 1; }
+# The tag goes to GitHub only after the tests there passed, so without it the image is not ready for everyone.
+if [ "${2:-}" = "--push" ]; then
+  remote=$(git ls-remote https://github.com/thorli/yahey.git "refs/tags/$tag" | cut -f1)
+  [ "$remote" = "$(git rev-parse "refs/tags/$tag")" ] || { echo "Not uploaded: $tag is not on GitHub or differs from the local tag." >&2; exit 1; }
+fi
 for file in package.json apps/server/src/app.ts README.md "docs/release-notes/$version.md"; do
   git grep -qF -e "$version" "refs/tags/$tag" -- "$file" || { echo "$file in $tag does not mention $version." >&2; exit 1; }
 done

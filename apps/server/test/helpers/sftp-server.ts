@@ -97,7 +97,8 @@ export async function startSftpServer(opts: { root: string; authorizedKey: strin
       });
     });
     const doStat = (id: number, p: string) => fs.stat(real(p), (err, st) => (err ? ioErr(id, err) : sftp.attrs(id, attrsOf(st))));
-    sftp.on('STAT', doStat); sftp.on('LSTAT', doStat);
+    sftp.on('STAT', doStat);
+    sftp.on('LSTAT', (id: number, p: string) => fs.lstat(real(p), (err, st) => (err ? ioErr(id, err) : sftp.attrs(id, attrsOf(st)))));
     sftp.on('FSTAT', (id: number, h: Buffer) => { const x = get(h); if (x?.fd === undefined) return status(id, STATUS_CODE.FAILURE); fs.fstat(x.fd, (err, st) => (err ? ioErr(id, err) : sftp.attrs(id, attrsOf(st)))); });
     sftp.on('OPENDIR', (id: number, p: string) => fs.stat(real(p), (err, st) => (err ? ioErr(id, err) : st.isDirectory() ? sftp.handle(id, newHandle({ dir: real(p) })) : status(id, STATUS_CODE.FAILURE))));
     sftp.on('READDIR', (id: number, h: Buffer) => {

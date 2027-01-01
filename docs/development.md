@@ -72,14 +72,23 @@ Who is on an older version reads the same notes from the GitHub release (`apps/s
 
 ## Branches and releases
 
-`main` is the only branch in this repository. Work happens in branches of forks or private copies and is merged as one commit (squash). GitHub runs the type check, the build and all tests for every pull request (`.github/workflows/test.yml`). `sh scripts/test-linux.sh` runs the same in a container on your machine, for the last commit.
+`main` is the only branch in this repository. Work happens in branches of forks or private copies and is merged as one commit (squash). Start a branch that lives on again from `main` afterwards, or the next merge runs into conflicts. GitHub runs the type check, the build and all tests for every pull request (`.github/workflows/test.yml`). `sh scripts/test-linux.sh` runs the same in a container on your machine, for the last commit.
 
 A release, for example 1.0.1:
 
-1. Set the version in the four `package.json` files, `package-lock.json`, `VERSION` in `apps/server/src/app.ts` and the examples in the README. Write `docs/release-notes/1.0.1.md`. Commit and tag `v1.0.1`.
+1. Set the version in the four `package.json` files, `package-lock.json`, `VERSION` in `apps/server/src/app.ts` and the examples in the README. Write `docs/release-notes/1.0.1.md`. Commit and tag `v1.0.1`, but don't push yet.
 2. `sh scripts/test-linux.sh v1.0.1`, then `sh scripts/build-release.sh v1.0.1`. The second builds both images from the tag and puts the files for the release into `dev/rel-1.0.1/`. Try the image.
-3. Push `main` and the tag, then run `build-release.sh` again with `--push` to upload the image to `ghcr.io`.
-4. Create the GitHub release with the notes and the files **last**: from then on running editors report the new version.
+3. Push `main` and wait until the tests on GitHub have passed. Only then push the tag: a pushed tag can't be moved. If the tests fail, fix it, set the local tag again and go back to step 2.
+4. Run `build-release.sh` again with `--push` to upload the image to `ghcr.io`.
+5. Create the GitHub release with the notes and the files **last**: from then on running editors report the new version. This needs the [GitHub CLI](https://cli.github.com/), signed in once with `gh auth login`:
+
+   ```bash
+   (cd dev/rel-1.0.1 && sha256sum -c SHA256SUMS) &&
+   git show v1.0.1:docs/release-notes/1.0.1.md | tail -n +3 |
+     gh release create v1.0.1 --repo thorli/yahey --verify-tag --title "YAHEY! 1.0.1" --notes-file - dev/rel-1.0.1/*
+   ```
+
+   `tail` leaves out the heading, which GitHub shows as the title. `--verify-tag` stops if the tag isn't on GitHub yet; without it GitHub would create one. The release stays a draft until all files are uploaded. If the upload breaks off, delete the draft on GitHub and run the command again. A beta also needs `--prerelease`.
 
 `npm run build` also writes `licenses.txt`, with the licences of all packages and fonts in the bundles. The editor serves it at `/licenses.txt`.
 

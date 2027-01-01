@@ -1,4 +1,4 @@
-import { BUILT_IN_CATALOG_REF, DOCS_BASE, DOCS_BASE_INFO, builtInCatalog, builtInInfoWidgets, changeId, docHtmlToMarkdown, mergeDocs, newerThan, parseInfoDoc, parseServiceDoc } from '@hpe/core';
+import { BUILT_IN_CATALOG_REF, DOCS_BASE, DOCS_BASE_INFO, builtInCatalog, builtInInfoWidgets, changeId, docHtmlToMarkdown, mergeDocs, newerThan, parseInfoDoc, parseServiceDoc, queue } from '@hpe/core';
 import type { CatalogChange, CatalogEntry, InfoDoc, InfoWidgetEntry, OptionInfo, ServiceDoc } from '@hpe/core';
 import type { DataStore } from './data-store';
 import { SILENT } from './log';
@@ -12,6 +12,7 @@ const PAGE = /<loc>(https:\/\/gethomepage\.dev\/widgets\/(services|info)\/([a-z0
 const LATEST = 'https://api.github.com/repos/gethomepage/homepage/releases/latest';
 const FILE = 'catalog.json';
 const WEEK = 7 * 24 * 3600 * 1000;
+const HOUR = 3600 * 1000;
 const MAX_PAGES = 400;
 const MAX_BYTES = 2 * 1024 * 1024;
 /* What an overlay holds. One stored by an older version knows nothing of values, and would hide those built in. */
@@ -75,8 +76,9 @@ export class CatalogUpdater {
   private readonly pendingOne = new Map<string, Pending>();
   /** The overlay before the last apply(), for undo() */
   private before: { applied: string; overlay: CatalogOverlay | undefined } | null = null;
-  /** The weekly check failed and that is in the log: it is tried again on every page load */
-  private checkFailed = false;
+  /** When the weekly check last failed, null after a success */
+  private failedAt: number | null = null;
+  private readonly turn = queue();
 
   constructor(private readonly data: DataStore, private readonly fetchImpl: FetchLike = fetch as unknown as FetchLike, private readonly log: Logger = SILENT) {}
 
@@ -87,17 +89,23 @@ export class CatalogUpdater {
     return s;
   }
 
+  /** Two changes at the same time would otherwise lose one of them. */
+  private change(fn: (s: Stored) => Stored): Promise<void> {
+    return this.turn(async () => this.data.writeJson(FILE, fn(await this.stored())));
+  }
+
   private get(url: string, signal?: AbortSignal, headers?: Record<string, string>): Promise<string> {
     return fetchText(this.fetchImpl, url, signal, headers);
   }
 
+  /** The state; asks GitHub first if that is switched on and due. After a failure not again for an hour: the page waits for the answer. */
   async view(): Promise<CatalogView> {
     let s = await this.stored();
-    if (s.autoCheck && (!s.latest || Date.now() - Date.parse(s.latest.checkedAt) > WEEK)) {
+    if (s.autoCheck && (!s.latest || Date.now() - Date.parse(s.latest.checkedAt) > WEEK) && !(this.failedAt !== null && Date.now() - this.failedAt < HOUR)) {
       try { await this.checkLatest(); s = await this.stored(); }
       catch (e) { // shown as "not checked", the editor works without it
-        if (!this.checkFailed) this.log.warn(`check for a new version failed: ${(e as Error).message}`);
-        this.checkFailed = true;
+        if (this.failedAt === null) this.log.warn(`check for a new version failed: ${(e as Error).message}`);
+        this.failedAt = Date.now();
       }
     }
     const current = s.overlay?.ref ?? BUILT_IN_CATALOG_REF;
@@ -110,15 +118,15 @@ export class CatalogUpdater {
     try { ref = JSON.parse(await this.get(LATEST, undefined, { Accept: 'application/vnd.github+json', 'User-Agent': 'yahey' })).tag_name; }
     catch (e) { throw new CatalogError('unreachable', `GitHub: ${(e as Error).message}`); }
     if (typeof ref !== 'string' || !/^v?\d+\.\d+\.\d+[\w.-]{0,20}$/.test(ref)) throw new CatalogError('unreachable', 'GitHub: unexpected answer');
-    const s = await this.stored();
-    await this.data.writeJson(FILE, { ...s, latest: { ref, checkedAt: new Date().toISOString() } });
-    this.checkFailed = false;
+    const latest = { ref, checkedAt: new Date().toISOString() };
+    await this.change((s) => ({ ...s, latest }));
+    this.failedAt = null;
     this.log.debug(`newest homepage release: ${ref}`);
     return this.view();
   }
 
   async setAutoCheck(on: boolean): Promise<CatalogView> {
-    await this.data.writeJson(FILE, { ...(await this.stored()), autoCheck: on });
+    await this.change((s) => ({ ...s, autoCheck: on }));
     return this.view();
   }
 
@@ -194,20 +202,22 @@ export class CatalogUpdater {
     if (!p || ids?.some((id) => !known.has(id))) throw new CatalogError('no-preview', 'read the docs first');
     if (one) this.pendingOne.delete(ids![0]); else this.pending = null;
     const pick = new Set(ids ?? known);
-    const s = await this.stored();
-    const old = s.overlay;
     const lay = <T>(was: T[] | undefined, now: T[], id: (x: T) => string) => { const add = now.filter((x) => pick.has(id(x))); return [...(was ?? []).filter((x) => !add.some((a) => id(a) === id(x))), ...add]; };
     const date = new Date().toISOString();
-    const overlay: CatalogOverlay = {
-      format: FORMAT, baseRef: BUILT_IN_CATALOG_REF, ref: old?.ref ?? null, date,
-      entries: lay(old?.entries, p.delta.entries, (e) => e.t),
-      info: lay(old?.info, p.delta.info, (e) => changeId({ t: e.type, info: true })),
-      changes: lay(old?.changes, p.delta.changes, changeId),
-      noFields: one ? old?.noFields ?? 0 : p.delta.noFields,
-    };
-    // The catalog is on the new version once nothing of it is left open
-    if (!one && takenOf(overlay, p.delta.changes).length === known.size) overlay.ref = p.ref;
-    await this.data.writeJson(FILE, { ...s, overlay });
+    let old: CatalogOverlay | undefined;
+    await this.change((s) => {
+      old = s.overlay;
+      const overlay: CatalogOverlay = {
+        format: FORMAT, baseRef: BUILT_IN_CATALOG_REF, ref: old?.ref ?? null, date,
+        entries: lay(old?.entries, p.delta.entries, (e) => e.t),
+        info: lay(old?.info, p.delta.info, (e) => changeId({ t: e.type, info: true })),
+        changes: lay(old?.changes, p.delta.changes, changeId),
+        noFields: one ? old?.noFields ?? 0 : p.delta.noFields,
+      };
+      // The catalog is on the new version once nothing of it is left open
+      if (!one && takenOf(overlay, p.delta.changes).length === known.size) overlay.ref = p.ref;
+      return { ...s, overlay };
+    });
     this.before = { applied: date, overlay: old };
     this.log.info(`catalogue updated, ${pick.size} changes`);
     return this.view();
@@ -215,19 +225,19 @@ export class CatalogUpdater {
 
   /** Takes the last apply() back, unless the catalog changed since. `applied` = date of the overlay that apply() returned. */
   async undo(applied: string): Promise<CatalogView> {
-    const s = await this.stored(), b = this.before;
-    if (!b || b.applied !== applied || s.overlay?.date !== applied) throw new CatalogError('no-preview', 'nothing to undo');
-    this.before = null;
-    await this.data.writeJson(FILE, { ...s, overlay: b.overlay });
+    await this.change((s) => {
+      const b = this.before;
+      if (!b || b.applied !== applied || s.overlay?.date !== applied) throw new CatalogError('no-preview', 'nothing to undo');
+      this.before = null;
+      return { ...s, overlay: b.overlay };
+    });
     this.log.info('last catalogue update undone');
     return this.view();
   }
 
   /** Back to the built-in catalog. */
   async reset(): Promise<CatalogView> {
-    const s = await this.stored();
-    delete s.overlay;
-    await this.data.writeJson(FILE, s);
+    await this.change((s) => ({ ...s, overlay: undefined }));
     this.log.info('catalogue reset to the built-in one');
     return this.view();
   }

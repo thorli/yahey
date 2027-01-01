@@ -251,7 +251,7 @@ function applySettings(cfg: Config, data: unknown, t: Translate): ImportResult {
       provider: text(qk.get('provider')) ?? '',
       url: text(qk.get('url')) ?? '', target: text(qk.get('target')) ?? '', suggestionUrl: text(qk.get('suggestionUrl')) ?? '',
       searchDescriptions: isTrue(qk.get('searchDescriptions')), hideInternetSearch: isTrue(qk.get('hideInternetSearch')),
-      showSearchSuggestions: isTrue(qk.get('showSearchSuggestions')), hideVisitURL: isTrue(qk.get('hideVisitURL')),
+      showSearchSuggestions: text(qk.get('showSearchSuggestions')) ?? '', hideVisitURL: isTrue(qk.get('hideVisitURL')),
       mobileButtonPosition: text(qk.get('mobileButtonPosition')) ?? '',
     };
   }
@@ -338,7 +338,7 @@ function readDocker(data: unknown): { servers: DockerServer[]; unknown: string[]
 
 function readKubernetes(data: unknown): Kubernetes {
   const root = readSimple(data);
-  const flag = (k: string) => { const v = root.get(k); return v === 'true' ? true : v === 'false' ? false : null; };
+  const flag = (k: string) => { const v = text(root.get(k)); return v === 'true' ? true : v === 'false' ? false : v || null; };
   return { mode: text(root.get('mode')) ?? '', ingress: flag('ingress'), traefik: flag('traefik'), gateway: flag('gateway') };
 }
 

@@ -55,4 +55,15 @@ describe('settings added in homepage 2.6', () => {
     const google = { ...cfg, quicklaunch: { ...cfg.quicklaunch, provider: 'google' } };
     expect(buildAll(google)['settings.yaml']).not.toContain('target: _self');
   });
+
+  it('quicklaunch.showSearchSuggestions is unset, true or false; false from an old draft means unset', () => {
+    const out = (line: string) => buildAll(load({ 'settings.yaml': `quicklaunch:\n  provider: google\n${line}` }))['settings.yaml'];
+    expect(out('')).not.toContain('showSearchSuggestions');
+    expect(out('  showSearchSuggestions: true\n')).toContain('  showSearchSuggestions: true\n');
+    expect(out('  showSearchSuggestions: false\n')).toContain('  showSearchSuggestions: false\n');
+    const cfg = load({ 'settings.yaml': 'quicklaunch:\n  provider: google\n' });
+    const draft = (old: boolean) => buildAll({ ...cfg, quicklaunch: { ...cfg.quicklaunch, showSearchSuggestions: old as unknown as string } })['settings.yaml'];
+    expect(draft(false)).not.toContain('showSearchSuggestions');
+    expect(draft(true)).toContain('  showSearchSuggestions: true\n');
+  });
 });

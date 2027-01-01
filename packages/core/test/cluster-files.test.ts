@@ -39,6 +39,12 @@ describe('kubernetes.yaml', () => {
     expect(r.read.kubernetes).toEqual({ mode: 'default', ingress: null, traefik: true, gateway: null });
     expect(r.text).toBe('# cluster\nmode: cluster # later: cluster\ntraefik: true\ngateway: false\nextra: 1\n');
   });
+  it('shows a placeholder as it is and keeps it', () => {
+    const r = change('kubernetes.yaml', 'mode: default\ntraefik: "{{HOMEPAGE_VAR_T}}"\n', (c) => { c.kubernetes.mode = 'cluster'; });
+    expect(r.read.kubernetes.traefik).toBe('{{HOMEPAGE_VAR_T}}');
+    expect(r.text).toBe('mode: cluster\ntraefik: "{{HOMEPAGE_VAR_T}}"\n');
+    expect(buildAll(r.read)['kubernetes.yaml']).toContain('traefik: "{{HOMEPAGE_VAR_T}}"');
+  });
   it('an empty file empties the model, an empty model gives an empty file', () => {
     const filled = applyImportFile(emptyConfig(), 'kubernetes.yaml', file, t).cfg;
     expect(applyImportFile(filled, 'kubernetes.yaml', '# nothing\n', t).cfg.kubernetes).toEqual(emptyConfig().kubernetes);

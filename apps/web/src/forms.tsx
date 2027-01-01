@@ -132,7 +132,7 @@ function CustomApiEditor({ widget: w, onChange }: { widget: Widget; onChange: (p
             <FormField label="name" hint={t("ca.nameHint")}><Input value={(w.dynamic || {}).name || ""} onChange={(e) => setDyn({ name: e.target.value })} /></FormField>
             <FormField label="label" hint={t("ca.labelRightHint")}><Input value={(w.dynamic || {}).label || ""} onChange={(e) => setDyn({ label: e.target.value })} /></FormField>
             <FormField label="format" hint={t("ca.dynFormatHint")}>
-              <ListField label="format" value={(w.dynamic || {}).format || ""} onChange={(v) => setDyn({ format: v })} values={CA_FORMATS} empty={t("opt.default")} />
+              <ListField label="format" value={(w.dynamic || {}).format || ""} onChange={(v) => setDyn({ format: v })} values={CA_FORMATS} def="text" empty />
             </FormField>
             <FormField label="target" hint={t("ca.targetHint")}><Input value={(w.dynamic || {}).target || ""} onChange={(e) => setDyn({ target: e.target.value })} /></FormField>
           </div>
@@ -165,21 +165,21 @@ function CustomApiEditor({ widget: w, onChange }: { widget: Widget; onChange: (p
                   <div className="grid grid-cols-2 gap-2">
                     <FormField label="label" hint={t("ca.mapLabelHint")}><Input value={m.label} onChange={(e) => patchMap(i, { label: e.target.value })} /></FormField>
                     <FormField label="format" hint={t("ca.mapFormatHint")}>
-                      <ListField label="format" value={m.format} onChange={(v) => patchMap(i, { format: v })} values={CA_FORMATS.filter((f) => f !== "text" || m.format === "text")} empty="text" />
+                      <ListField label="format" value={m.format} onChange={(v) => patchMap(i, { format: v })} values={CA_FORMATS} def="text" empty />
                     </FormField>
                   </div>
                   {m.format === "date" && (
                     <div className="grid grid-cols-3 gap-2">
                       <FormField label="locale" hint={t("ca.localeHint")}><Input value={m.locale} onChange={(e) => patchMap(i, { locale: e.target.value })} placeholder="de" /></FormField>
-                      <FormField label="dateStyle" hint={t("ca.dateStyleHint")}><ListField label="dateStyle" value={m.dateStyle} onChange={(v) => patchMap(i, { dateStyle: v })} values={CA_DATESTYLES} empty={"long"} /></FormField>
-                      <FormField label="timeStyle" hint={t("ca.timeStyleHint")}><ListField label="timeStyle" value={m.timeStyle} onChange={(v) => patchMap(i, { timeStyle: v })} values={CA_DATESTYLES} empty={t("opt.empty")} /></FormField>
+                      <FormField label="dateStyle" hint={t("ca.dateStyleHint")}><ListField label="dateStyle" value={m.dateStyle} onChange={(v) => patchMap(i, { dateStyle: v })} values={CA_DATESTYLES} def="long" empty /></FormField>
+                      <FormField label="timeStyle" hint={t("ca.timeStyleHint")}><ListField label="timeStyle" value={m.timeStyle} onChange={(v) => patchMap(i, { timeStyle: v })} values={CA_DATESTYLES} empty /></FormField>
                     </div>
                   )}
                   {m.format === "relativeDate" && (
                     <div className="grid grid-cols-3 gap-2">
                       <FormField label="locale" hint={t("ca.localeHint")}><Input value={m.locale} onChange={(e) => patchMap(i, { locale: e.target.value })} placeholder="de" /></FormField>
-                      <FormField label="style" hint={t("ca.relStyleHint")}><ListField label="style" value={m.style} onChange={(v) => patchMap(i, { style: v })} values={CA_RELSTYLES} empty={"long"} /></FormField>
-                      <FormField label="numeric" hint={t("ca.numericHint")}><ListField label="numeric" value={m.numeric} onChange={(v) => patchMap(i, { numeric: v })} values={CA_NUMERIC} empty={"always"} /></FormField>
+                      <FormField label="style" hint={t("ca.relStyleHint")}><ListField label="style" value={m.style} onChange={(v) => patchMap(i, { style: v })} values={CA_RELSTYLES} def="long" empty /></FormField>
+                      <FormField label="numeric" hint={t("ca.numericHint")}><ListField label="numeric" value={m.numeric} onChange={(v) => patchMap(i, { numeric: v })} values={CA_NUMERIC} def="always" empty /></FormField>
                     </div>
                   )}
                   <button onClick={() => setOpen((o) => ({ ...o, [m.id]: !o[m.id] }))} className={addBtn}>
@@ -215,8 +215,8 @@ function CustomApiEditor({ widget: w, onChange }: { widget: Widget; onChange: (p
                         <>
                           <div className="grid grid-cols-3 gap-2">
                             <FormField label="field" hint={t("ca.addFieldHint")}><Input value={m.additionalField.field || ""} onChange={(e) => patchMap(i, { additionalField: { ...(m.additionalField as AdditionalField), field: e.target.value } })} /></FormField>
-                            <FormField label="color" hint={t("ca.addColorHint")}><ListField label="color" value={m.additionalField.color || ""} onChange={(v) => patchMap(i, { additionalField: { ...(m.additionalField as AdditionalField), color: v } })} values={CA_COLORS} empty={t("opt.empty")} /></FormField>
-                            <FormField label="format" hint={t("ca.addFormatHint")}><ListField label="format" value={m.additionalField.format || ""} onChange={(v) => patchMap(i, { additionalField: { ...(m.additionalField as AdditionalField), format: v } })} values={CA_FORMATS} empty={t("opt.empty")} /></FormField>
+                            <FormField label="color" hint={t("ca.addColorHint")}><ListField label="color" value={m.additionalField.color || ""} onChange={(v) => patchMap(i, { additionalField: { ...(m.additionalField as AdditionalField), color: v } })} values={CA_COLORS} empty /></FormField>
+                            <FormField label="format" hint={t("ca.addFormatHint")}><ListField label="format" value={m.additionalField.format || ""} onChange={(v) => patchMap(i, { additionalField: { ...(m.additionalField as AdditionalField), format: v } })} values={CA_FORMATS} def="text" empty /></FormField>
                           </div>
                           <button onClick={() => patchMap(i, { additionalField: null })} className="text-[0.8125rem] text-danger hover:underline">{t("ca.removeAdditional")}</button>
                         </>
@@ -355,8 +355,8 @@ export function ServiceForm({ service: s, onChange }: { service: Service; onChan
           <div className="w-24 shrink-0"><FormField label="VMID" hint={t("hint.proxmoxVMID")}><Input value={s.proxmoxVMID} onChange={(e) => onChange({ proxmoxVMID: e.target.value })} /></FormField></div>
           <div className="w-24 shrink-0">
             <FormField label="type" hint={t("hint.proxmoxType")}>
-              <Select value={s.proxmoxType} onChange={(e) => onChange({ proxmoxType: e.target.value })}>
-                <option value="">qemu</option><option value="qemu">qemu</option><option value="lxc">lxc</option>
+              <Select value={s.proxmoxType || "qemu"} onChange={(e) => onChange({ proxmoxType: e.target.value === "qemu" ? "" : e.target.value })}>
+                <option>qemu</option><option>lxc</option>
               </Select>
             </FormField>
           </div>
@@ -729,7 +729,7 @@ export function GlobalPanel({ cfg, setCfg, setSettings, category }: { cfg: Confi
         <FormField label="title" hint={t("hint.title")}><Input value={s.title} onChange={(e) => setSettings({ title: e.target.value })} /></FormField>
         <FormField label="description" hint={t("hint.description")}><Input value={s.description} onChange={(e) => setSettings({ description: e.target.value })} /></FormField>
         <div className="grid grid-cols-2 gap-2">
-          <FormField label="language" hint={t("hint.language")}><Select value={s.language} onChange={(e) => setSettings({ language: e.target.value })}><option value="">{t("opt.default")}</option>{LANGUAGES.map((l) => <option key={l}>{l}</option>)}</Select></FormField>
+          <FormField label="language" hint={t("hint.language")}><Select value={s.language || "en"} onChange={(e) => setSettings({ language: e.target.value === "en" ? "" : e.target.value })}>{LANGUAGES.map((l) => <option key={l}>{l}</option>)}</Select></FormField>
           <FormField label="target" hint={t("hint.target")}><Select value={s.target} onChange={(e) => setSettings({ target: e.target.value })}>{["_blank", "_self", "_top"].map((x) => <option key={x}>{x}</option>)}</Select></FormField>
         </div>
         <FormField label="favicon" hint={isIconName(s.favicon) ? <span className="text-warn">{t("favicon.noName")}</span> : iconHint("hint.favicon")}>
@@ -766,21 +766,25 @@ export function GlobalPanel({ cfg, setCfg, setSettings, category }: { cfg: Confi
           <>
             <FormField label="provider" hint={t("hint.qlProvider")}>
               <Select value={cfg.quicklaunch.provider} onChange={(e) => setQl({ provider: e.target.value })}>
-                <option value="">{t("opt.empty")}</option>{["google", "duckduckgo", "bing", "baidu", "brave", "custom"].map((p) => <option key={p}>{p}</option>)}
+                <option value="">{t("opt.searchWidget")}</option>{["google", "duckduckgo", "bing", "baidu", "brave", "custom"].map((p) => <option key={p}>{p}</option>)}
               </Select>
             </FormField>
             {cfg.quicklaunch.provider === "custom" && <>
               <FormField label="url" hint={t("hint.qlUrl")}><Input value={cfg.quicklaunch.url} placeholder="https://www.ecosia.org/search?q=" onChange={(e) => setQl({ url: e.target.value })} /></FormField>
               <FormField label="target" hint={t("hint.qlTarget")}>
                 <Select value={cfg.quicklaunch.target} onChange={(e) => setQl({ target: e.target.value })}>
-                  <option value="">{t("opt.default")}</option>{["_blank", "_self", "_top"].map((x) => <option key={x}>{x}</option>)}
+                  <option value="">{t("opt.global")}</option>{["_blank", "_self", "_top"].map((x) => <option key={x}>{x}</option>)}
                 </Select>
               </FormField>
               <FormField label="suggestionUrl" hint={t("ql.suggestionUrlHint")}><Input value={cfg.quicklaunch.suggestionUrl} onChange={(e) => setQl({ suggestionUrl: e.target.value })} /></FormField>
             </>}
             <Toggle checked={cfg.quicklaunch.searchDescriptions} onChange={(v) => setQl({ searchDescriptions: v })} label="searchDescriptions" hint={t("toggle.searchDescriptions")} />
             <Toggle checked={cfg.quicklaunch.hideInternetSearch} onChange={(v) => setQl({ hideInternetSearch: v })} label="hideInternetSearch" hint={t("toggle.hideInternetSearch")} />
-            <Toggle checked={cfg.quicklaunch.showSearchSuggestions} onChange={(v) => setQl({ showSearchSuggestions: v })} label="showSearchSuggestions" hint={t("toggle.showSearchSuggestions")} />
+            <FormField label="showSearchSuggestions" hint={t("toggle.showSearchSuggestions")}>
+              <Select value={String(cfg.quicklaunch.showSearchSuggestions || "")} onChange={(e) => setQl({ showSearchSuggestions: e.target.value })}>
+                <option value="">{t("opt.searchWidget")}</option><option>true</option><option>false</option>
+              </Select>
+            </FormField>
             <Toggle checked={cfg.quicklaunch.hideVisitURL} onChange={(v) => setQl({ hideVisitURL: v })} label="hideVisitURL" hint={t("toggle.hideVisitURL")} />
             <FormField label="mobileButtonPosition" hint={t("ql.mobileHint")}>
               <Select value={cfg.quicklaunch.mobileButtonPosition} onChange={(e) => setQl({ mobileButtonPosition: e.target.value })}>
@@ -819,7 +823,7 @@ export function GlobalPanel({ cfg, setCfg, setSettings, category }: { cfg: Confi
                   </div>
                   <FormField label="protocol" hint={t("docker.protocolHint")}>
                     <Select value={d.protocol} onChange={(e) => patch({ protocol: e.target.value })}>
-                      <option value="">{t("opt.default")}</option><option value="http">http</option><option value="https">https</option>
+                      <option value="">{t("opt.auto")}</option><option value="http">http</option><option value="https">https</option>
                     </Select>
                   </FormField>
                   <div className="grid grid-cols-3 gap-2">
@@ -827,7 +831,6 @@ export function GlobalPanel({ cfg, setCfg, setSettings, category }: { cfg: Confi
                     <FormField label="certFile" hint={t("docker.tlsFileHint")}><Input value={d.tlsCert} onChange={(e) => patch({ tlsCert: e.target.value })} /></FormField>
                     <FormField label="keyFile" hint={t("docker.tlsFileHint")}><Input value={d.tlsKey} onChange={(e) => patch({ tlsKey: e.target.value })} /></FormField>
                   </div>
-                  <Hint className="mb-2">{t("docker.tlsHint")}</Hint>
                   <MicroHead>headers</MicroHead>
                   <KeyValueRows of={`docker ${d.name}`} rows={d.headers || []} onChange={(rows) => patch({ headers: rows })} keyPlaceholder="Authorization" />
                   <button onClick={() => patch({ headers: [...(d.headers || []), ["", ""]] })} className={`${addBtn} mt-1`}>+ header</button>
@@ -862,15 +865,15 @@ export function GlobalPanel({ cfg, setCfg, setSettings, category }: { cfg: Confi
 
       <Section id="kubernetes" intro={t("sec.kubernetes.intro")} doc="https://gethomepage.dev/configs/kubernetes/" title={t("sec.kubernetes")}>
         <FormField label="mode" hint={t("k8s.modeHint")}>
-          <Select value={cfg.kubernetes.mode} onChange={(e) => setK8s({ mode: e.target.value })}>
-            <option value="">{t("opt.default")}</option>{["disabled", "default", "cluster"].map((x) => <option key={x}>{x}</option>)}
+          <Select value={cfg.kubernetes.mode || "disabled"} onChange={(e) => setK8s({ mode: e.target.value === "disabled" ? "" : e.target.value })}>
+            {["disabled", "default", "cluster"].map((x) => <option key={x}>{x}</option>)}
           </Select>
         </FormField>
         <div className="grid grid-cols-3 gap-2">
-          {(["ingress", "traefik", "gateway"] as const).map((k) => (
+          {([["ingress", "true"], ["traefik", "false"], ["gateway", "false"]] as const).map(([k, def]) => (
             <FormField key={k} label={k} hint={t(`k8s.${k}Hint`)}>
-              <Select value={String(cfg.kubernetes[k] ?? "")} onChange={(e) => setK8s({ [k]: e.target.value === "" ? null : e.target.value === "true" })}>
-                <option value="">{t("opt.default")}</option><option value="true">true</option><option value="false">false</option>
+              <Select value={String(cfg.kubernetes[k] ?? def)} onChange={(e) => setK8s({ [k]: e.target.value === def ? null : e.target.value === "true" })}>
+                <option>true</option><option>false</option>
               </Select>
             </FormField>
           ))}

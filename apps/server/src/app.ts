@@ -33,7 +33,7 @@ import type { FetchLike } from './catalog-update';
 import { ReleaseCheck } from './release-check';
 import { MAX_IMAGE, matchesType, mimeOf } from './images';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 declare module 'fastify' {
   interface FastifyRequest { session: SessionRecord | null }

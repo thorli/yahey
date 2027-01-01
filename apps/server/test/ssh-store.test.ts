@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile, stat } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -169,6 +169,14 @@ describe('SshStore: files', () => {
     expect(r?.text).toBe('- A:\n');
     expect(r?.info.hash).toBe(sha256('- A:\n'));
     expect(await s.read('widgets.yaml')).toBeNull();
+  });
+
+  it('a link whose target is missing is an error, not a missing file', async () => {
+    await symlink(path.join(root, 'config', 'gone'), path.join(root, 'config', 'widgets.yaml'), 'junction');
+    await expect(store().read('widgets.yaml')).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(store().write('widgets.yaml', 'x')).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect((await lstat(path.join(root, 'config', 'widgets.yaml'))).isSymbolicLink()).toBe(true);
+    expect(await store().read('bookmarks.yaml')).toBeNull();
   });
 
   it('says which file cannot be read', async () => {

@@ -34,6 +34,12 @@ describe('checkConfig', () => {
     expect(check(`${one}    - S:\n        href: http://s\n`)).toMatchObject([{ code: 'duplicate-item', params: { name: 'S', group: 'A' } }]);
   });
 
+  it('duplicate-item: bookmarks only with the same address', () => {
+    const bookmarks = (href: string) => ({ 'bookmarks.yaml': `- A:\n    - S:\n        - href: http://s\n    - S:\n        - href: ${href}\n` });
+    expect(check('', bookmarks('http://t'))).toEqual([]);
+    expect(check('', bookmarks('http://s'))).toMatchObject([{ code: 'duplicate-item', params: { name: 'S', group: 'A' } }]);
+  });
+
   it('unknown-server and container-without-server', () => {
     const docker = { 'docker.yaml': 'local:\n  socket: /var/run/docker.sock\n' };
     expect(service('server: local\ncontainer: s', docker)).toEqual([]);

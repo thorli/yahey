@@ -1,11 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { BUILT_IN_CATALOG_REF, DOCS_BASE, builtInCatalog, newerThan } from '@hpe/core';
+import { CatalogUpdater } from '../src/catalog-update';
 import type { FetchLike } from '../src/catalog-update';
 import { authed, get, json, make, post, setup, useTempEnv } from './helpers/app';
 
 const env = useTempEnv();
+afterEach(() => { vi.useRealTimers(); });
 
 /* A stand-in for gethomepage.dev: one page per built-in widget, saying what the docs said when the catalog was built. */
 const pageOf = (title: string, type: string, keys: string[], allowed: string[] | null) => `<html><body><article class="md-content__inner">
@@ -194,6 +196,20 @@ describe('catalog update', () => {
     expect(c.keys).toEqual(['url']);
     const v = json(await post(app, '/api/catalog/apply', {}, authed(s)));
     expect(v.overlay.entries[0].f[0][1]).toHaveLength(300);
+  });
+
+  it('after a failure asks again only after an hour, and changes at the same time keep each other', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const { data } = await start();
+    let calls = 0, ok = false;
+    const c = new CatalogUpdater(data, async () => { calls++; return { ok, status: ok ? 200 : 503, text: async () => '{"tag_name":"v99.1.0"}' }; });
+    await c.setAutoCheck(true); await c.view();
+    expect(calls).toBe(1);
+    vi.setSystemTime(Date.now() + 3600_000); await c.view();
+    expect(calls).toBe(2);
+    ok = true;
+    await Promise.all([c.checkLatest(), c.setAutoCheck(false)]);
+    expect(await c.view()).toMatchObject({ autoCheck: false, latest: { ref: 'v99.1.0' } });
   });
 
   it('looks for a new version by itself only when switched on', async () => {

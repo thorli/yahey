@@ -217,8 +217,10 @@ export class SshStore implements ConfigStore {
       await this.rawStat(real); // OpenSSH answers realpath also when only the last part of the path is missing
       return { target: real, exists: true };
     } catch (e) {
-      if (e instanceof ConnectorError && e.code === 'NOT_FOUND') return { target: file, exists: false };
-      throw e;
+      if (!(e instanceof ConnectorError && e.code === 'NOT_FOUND')) throw e;
+      // A link whose target is missing here may work in homepage's container: writing would replace it
+      if (await this.call<{ isSymbolicLink(): boolean }>((s, cb) => s.lstat(file, cb)).then((st) => st.isSymbolicLink(), () => false)) throw new ConnectorError('FORBIDDEN', `${name} is a link to a file that cannot be reached`);
+      return { target: file, exists: false };
     }
   }
 

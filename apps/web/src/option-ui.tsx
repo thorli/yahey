@@ -1,6 +1,6 @@
 // Fields for an option whose possible values are known. Every one of them also takes a value of your own:
 // the docs do not name all values, and a placeholder like {{HOMEPAGE_VAR_X}} is possible anywhere.
-import { useId, useRef, useState } from "react";
+import { Fragment, useId, useRef, useState } from "react";
 import { ChevronDown, Pencil, X } from "lucide-react";
 import { isBadSwitch, isPlaceholder, listItem, listItems, listText } from "@hpe/core";
 import type { OptionInfo } from "@hpe/core";
@@ -16,21 +16,21 @@ export const timeZones = (): string[] => (zones ??= (() => { try { return Intl.s
 
 interface FieldProps { value: string; onChange: (v: string) => void; label?: string }
 
-/** One of a list. `empty` is the text for no value; without it the empty value is only there while it is set. */
-export function ListField({ value, onChange, label, values, def, empty, sample }: FieldProps & { values: string[]; def?: string; empty?: string; sample?: (v: string) => string | undefined }) {
+/** One of a list. `empty`: no value is allowed; it shows as `def`, which is then not written, or as a choice of its own if there is none. Without it the empty value is only there while it is set. */
+export function ListField({ value, onChange, label, values, def, empty, sample }: FieldProps & { values: string[]; def?: string; empty?: boolean; sample?: (v: string) => string | undefined }) {
   const t = useT();
   const [own, setOwn] = useState(false);
   const known = !value || values.includes(value) || isPlaceholder(value);
   /* samples that all look the same explain nothing */
   const samples = new Map(values.map((v) => [v, sample?.(v)])), differ = new Set(samples.values()).size > 1;
-  const text = (v: string) => { const s = differ && samples.get(v); return v + (v === def ? ` (${t("opt.isDefault")})` : "") + (s ? ` – ${s}` : ""); };
+  const text = (v: string) => { const s = differ && samples.get(v); return v + (s ? ` – ${s}` : ""); };
   return (
     <>
       {own
         ? <TextInput mono autoFocus value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} />
         : (
-          <Select mono value={value} aria-label={label} onChange={(e) => (e.target.value === OWN ? setOwn(true) : onChange(e.target.value))}>
-            {(empty !== undefined || !value) && <option value="">{empty ?? t("opt.choose")}</option>}
+          <Select mono value={value || (empty && def) || ""} aria-label={label} onChange={(e) => (e.target.value === OWN ? setOwn(true) : onChange(empty && e.target.value === def ? "" : e.target.value))}>
+            {(empty ? !def : !value) && <option value="">{empty ? t("opt.empty") : t("opt.choose")}</option>}
             {values.map((v) => <option key={v} value={v}>{text(v)}</option>)}
             {value && !values.includes(value) && <option value={value}>{value}</option>}
             <option value={OWN}>{t("opt.own")}</option>
@@ -43,7 +43,7 @@ export function ListField({ value, onChange, label, values, def, empty, sample }
 }
 
 /** Text with a list of suggestions. A suggestion that ends with a colon waits for the rest. */
-function FreeField({ value, onChange, label, values, def }: FieldProps & { values: string[]; def?: string }) {
+function FreeField({ value, onChange, label, values }: FieldProps & { values: string[] }) {
   const t = useT();
   const input = useRef<HTMLInputElement>(null);
   const unfinished = useRef(false);
@@ -54,7 +54,7 @@ function FreeField({ value, onChange, label, values, def }: FieldProps & { value
         <Popover className="!max-h-72" onCloseAutoFocus={(e) => { if (unfinished.current) { e.preventDefault(); input.current?.focus(); unfinished.current = false; } }} trigger={<IconButton size="sm" label={t("opt.suggestions")}><ChevronDown size={15} aria-hidden="true" /></IconButton>}>
           {(close) => values.map((v) => (
             <MenuItem key={v} className="font-mono" aria-current={v === value} onClick={() => { unfinished.current = v.endsWith(":"); onChange(v); close(); }}>
-              {v}{v === def && <span className="font-sans text-xs text-muted">({t("opt.isDefault")})</span>}
+              {v}
             </MenuItem>
           ))}
         </Popover>
@@ -88,7 +88,7 @@ const TEXT_SIZES: Record<string, number> = { xs: 12, sm: 14, md: 16, lg: 18, xl:
 export const textSize = (size: string): number => TEXT_SIZES[size] ?? TEXT_SIZES.md;
 
 /** Slider for a text size. A value that is no step of it stays in the list. */
-function SizeField({ value, onChange, label, values, def }: FieldProps & { values: string[]; def?: string }) {
+function SizeField({ value, onChange, label, values }: FieldProps & { values: string[] }) {
   const t = useT();
   const [own, setOwn] = useState(false);
   const steps = Object.keys(TEXT_SIZES), at = steps.indexOf(value);
@@ -98,7 +98,7 @@ function SizeField({ value, onChange, label, values, def }: FieldProps & { value
       <button type="button" className={cx(linkCls, "mt-1")} onClick={() => setOwn(false)}>{t("opt.back")}</button>
     </>
   );
-  if (at < 0) return <ListField value={value} onChange={onChange} label={label} values={values} def={def} />;
+  if (at < 0) return <ListField value={value} onChange={onChange} label={label} values={values} />;
   const text = `${value} · ${textSize(value)} px`;
   return (
     <div className="flex h-9 items-center gap-1">
@@ -153,15 +153,17 @@ function MultiField({ value, onChange, label, values, name }: FieldProps & { val
   );
 }
 
-/** The field for an option of a widget, null if there is nothing to choose from. */
+const DefaultNote = ({ value }: { value: string }) => <p className="mt-1 text-xs text-muted">{useT()("opt.defaultIs", { value })}</p>;
+
+/** The field for an option of a widget with its default below, null if there is nothing to choose from. */
 export function optionField(name: string, info: OptionInfo | undefined, p: FieldProps, sample?: (v: string) => string | undefined) {
   const values = info?.v ?? (/^(.*\.)?timezone$/i.test(name) && info ? timeZones() : []);
   if (!info) return null;
   if (info.k === "switch") return <SwitchField key={name} {...p} />;
   if (info.k === "multi") return <MultiField key={name} {...p} name={name} values={values} />;
-  if (name === "text_size") return <SizeField key={name} {...p} values={values} def={info.d} />;
-  if (info.k === "list" && values.length) return <ListField key={name} {...p} values={values} def={info.d} sample={sample} />;
-  return values.length ? <FreeField key={name} {...p} values={values} def={info.d} /> : null;
+  if (!values.length) return null;
+  const field = name === "text_size" ? <SizeField {...p} values={values} /> : info.k === "list" ? <ListField {...p} values={values} sample={sample} /> : <FreeField {...p} values={values} />;
+  return <Fragment key={name}>{field}{info.d && <DefaultNote value={info.d} />}</Fragment>;
 }
 
 /** The rows with this option changed in its place, new at the top; without it when the value is empty. */

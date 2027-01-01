@@ -79,8 +79,8 @@ export interface DockerServer {
 /** Entry in proxmox.yaml */
 export interface ProxmoxNode { id: string; name: string; url: string; token: string; secret: string }
 
-/** kubernetes.yaml. mode: "" = not set, "disabled", "default" or "cluster"; null = not set */
-export interface Kubernetes { mode: string; ingress: boolean | null; traefik: boolean | null; gateway: boolean | null }
+/** kubernetes.yaml. mode: "" = not set, "disabled", "default" or "cluster"; null = not set, text = anything but true or false, such as a placeholder */
+export interface Kubernetes { mode: string; ingress: boolean | string | null; traefik: boolean | string | null; gateway: boolean | string | null }
 
 export interface Settings {
   title: string; description: string; startUrl: string; favicon: string; theme: string; color: string;
@@ -99,7 +99,7 @@ export interface Settings {
 export interface Background { image: string; blur: string; saturate: string; brightness: string; opacity: string }
 export interface Quicklaunch {
   enabled: boolean; provider: string; url: string; target: string; suggestionUrl: string; searchDescriptions: boolean;
-  hideInternetSearch: boolean; showSearchSuggestions: boolean; hideVisitURL: boolean; mobileButtonPosition: string;
+  hideInternetSearch: boolean; /** empty: as in the search widget. Text, because drafts from before hold false for "not set" */ showSearchSuggestions: string; hideVisitURL: boolean; mobileButtonPosition: string;
 }
 
 /** Name of a configuration file -> text (raw: as read, snap: what the editor generated from it) */

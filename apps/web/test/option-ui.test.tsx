@@ -5,7 +5,7 @@ import { newOption, optionInfo } from '@hpe/core';
 import type { Pair } from '@hpe/core';
 import { LangCtx } from '../src/context';
 import { KeyValueRows } from '../src/forms-ui';
-import { clockMisplaced, clockSample, clockValueSample, withOption } from '../src/option-ui';
+import { ListField, clockMisplaced, clockSample, clockValueSample, withOption } from '../src/option-ui';
 import { Select } from '../src/ui';
 
 /* The key stands for its text */
@@ -15,9 +15,11 @@ const html = (type: string, row: Pair, info = false) =>
 const chosen = (out: string) => out.match(/<option value="([^"]*)" selected/)?.[1];
 
 describe('field of an option whose values are known', () => {
-  it('a list offers its values, marks the default and takes an own value', () => {
+  it('a list offers its plain values, names the default below and takes an own value', () => {
     const out = html('tracearr', ['view', 'summary']);
-    expect(out).toContain('details (opt.isDefault)');
+    expect(out).toContain('>details</option>');
+    expect(out.match(/opt\.defaultIs/g)).toHaveLength(1);
+    expect(html('calendar', ['view', 'monthly'])).not.toContain('opt.defaultIs'); // the docs name none
     expect(out).toContain('opt.own');
     expect([chosen(out), out.includes('opt.unknown')]).toEqual(['summary', false]);
   });
@@ -27,6 +29,14 @@ describe('field of an option whose values are known', () => {
     expect([chosen(odd), odd.includes('opt.unknown')]).toEqual(['weekly', true]);
     const placeholder = html('calendar', ['view', '{{HOMEPAGE_VAR_V}}']);
     expect([chosen(placeholder), placeholder.includes('opt.unknown')]).toEqual(['{{HOMEPAGE_VAR_V}}', false]);
+  });
+
+  it('no value shows as the plain default, or as a choice of its own if there is none', () => {
+    const options = (value: string, def?: string) => [...renderToStaticMarkup(createElement(LangCtx.Provider, { value: { t: (k) => k, langName: 'x', langs: {} } },
+      createElement(ListField, { value, onChange: () => {}, values: ['long', 'short'], def, empty: true }))).matchAll(/<option([^>]*)>([^<]*)/g)].map((m) => (m[1].includes('selected') ? '>' : '') + m[2]);
+    expect(options('', 'long')).toEqual(['>long', 'short', 'opt.own']);
+    expect(options('short', 'long')).toEqual(['long', '>short', 'opt.own']);
+    expect(options('')).toEqual(['>opt.empty', 'long', 'short', 'opt.own']);
   });
 
   it('suggestions leave the text free', () => {

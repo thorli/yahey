@@ -70,8 +70,10 @@ export class LocalStore implements ConfigStore {
       return { target: real, exists: true };
     } catch (e) {
       if (e instanceof ConnectorError) throw e;
-      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return { target: file, exists: false };
-      throw new ConnectorError('IO', String((e as Error).message));
+      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw new ConnectorError('IO', String((e as Error).message));
+      // A link whose target is missing here may work in homepage's container: writing would replace it
+      if (await fs.lstat(file).then((st) => st.isSymbolicLink(), () => false)) throw new ConnectorError('FORBIDDEN', `${name} is a link to a file that cannot be reached`);
+      return { target: file, exists: false };
     }
   }
 

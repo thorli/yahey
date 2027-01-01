@@ -1,7 +1,7 @@
-// Icon picker: dialog with source chips, search (prefilled with the item's name) and tiles.
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+// Icon picker: dialog with source chips, the current icon, search and tiles.
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ImageIcon, RotateCcw, Search } from "lucide-react";
-import { ICON_SOURCES, iconQueryInput, isIconAddress, sanitizeIconQuery, searchIcons } from "@hpe/core";
+import { ICON_SOURCES, iconQueryInput, isIconAddress, parseIconName, sanitizeIconQuery, searchIcons } from "@hpe/core";
 import type { IconEntry, IconSource, IconSourceId } from "@hpe/core";
 import { useEditor, useT } from "./context";
 import { useAuth } from "./auth";
@@ -65,7 +65,9 @@ function IconPickerDialog({ req, onClose }: { req: PickRequest; onClose: () => v
   const t = useT();
   const { favicon } = req;
   const sources = favicon ? FAVICON_SOURCES : ICON_SOURCES;
-  const [query, setQuery] = useState(() => (favicon ? "" : isIconAddress(req.value) ? req.value : sanitizeIconQuery(req.name)));
+  const current = favicon ? null : parseIconName(req.value);
+  /** null until something is typed: until then the field shows the suggestion */
+  const [typed, setTyped] = useState<string | null>(null);
   const [enabled, setEnabled] = useState<Record<string, boolean>>(() => Object.fromEntries(ICON_SOURCES.map((s) => [s.id, true])));
   const [status, setStatus] = useState<Record<string, Status>>({});
   const [shown, setShown] = useState(PAGE);
@@ -83,7 +85,18 @@ function IconPickerDialog({ req, onClose }: { req: PickRequest; onClose: () => v
     );
   }, []);
   useEffect(() => { sources.forEach(start); }, [sources, start]);
+
+  /** The current icon, or the name of the entry if it has none; only once it finds something, because "Security & Smart Home" never does */
+  const wanted = favicon ? "" : req.value ? current?.key ?? "" : sanitizeIconQuery(req.name);
+  const suggestion = useMemo(() => sources.some((s) => {
+    const st = status[s.id];
+    return st?.state === "ok" && searchIcons(st.entries, wanted, 1).total > 0;
+  }) ? wanted : "", [sources, status, wanted]);
+  const query = typed ?? suggestion;
   useEffect(() => { setShown(PAGE); }, [query, enabled]);
+  /* typing replaces the suggestion */
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (suggestion && typed === null && document.activeElement === field.current) field.current?.select(); }, [suggestion, typed]);
 
   const entries = useMemo(() => sources.flatMap((s) => {
     const st = status[s.id];
@@ -98,45 +111,68 @@ function IconPickerDialog({ req, onClose }: { req: PickRequest; onClose: () => v
 
   const take = (value: string) => { req.onPick(value); onClose(); };
   const pick = favicon ? setChosen : take;
-  const search = (text: string) => { setQuery(text); if (favicon && isIconAddress(text)) setChosen(text); };
+  const isCurrent = (e: IconEntry) => (favicon ? e.value === chosen : e.source === current?.source && e.key === current.key);
+  /** Enter takes the first hit, but never replaces an icon before something was typed */
+  const first = typed === null && req.value ? undefined : address ? query : result.items[0]?.value;
+  const search = (text: string) => { setTyped(text); if (favicon && isIconAddress(text)) setChosen(text); };
+
+  const remove = req.value && <Button variant="danger" onClick={() => take("")}>{t("icon.clear")}</Button>;
+  const chips = (
+    <div className="flex flex-wrap gap-2" role="group" aria-label={t("icon.sources")}>
+      {sources.map((s) => {
+        const st = status[s.id];
+        const on = !!enabled[s.id];
+        return (
+          <span key={s.id} className="inline-flex items-center">
+            <button type="button" aria-pressed={on} onClick={() => setEnabled((e) => ({ ...e, [s.id]: !e[s.id] }))}
+              className={cx("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors",
+                on ? "border-accent bg-accent/15 text-accent" : "border-line text-muted hover:text-fg")}>
+              {s.label}
+              <span className="text-xs opacity-80">
+                {!st || st.state === "loading" ? t("icon.loading") : st.state === "ok" ? st.entries.length : "!"}
+              </span>
+            </button>
+            {st && st.state === "error" && (
+              <button type="button" onClick={() => start(s)} className="ml-1 inline-flex h-8 items-center gap-1 text-xs text-danger hover:underline">
+                <RotateCcw size={12} />{t("icon.retry")}
+              </button>
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
 
   return (
-    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }} title={t(favicon ? "favicon.title" : "icon.title")} size="lg"
+    <Dialog open onOpenChange={(o) => { if (!o) onClose(); }} title={t(favicon ? "favicon.title" : req.value ? "icon.change" : "icon.title")} size="lg"
       footer={<>
-        {req.value && <Button variant="danger" className="mr-auto" onClick={() => take("")}>{t("icon.clear")}</Button>}
+        {favicon && remove && <span className="mr-auto">{remove}</span>}
         <Button onClick={onClose}>{t("confirm.cancel")}</Button>
         {favicon && <Button variant="primary" disabled={chosen === req.value} onClick={() => take(chosen)}>{t("edit.apply")}</Button>}
       </>}>
-      <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={t("icon.sources")}>
-        {sources.map((s) => {
-          const st = status[s.id];
-          const on = !!enabled[s.id];
-          return (
-            <span key={s.id} className="inline-flex items-center">
-              <button type="button" aria-pressed={on} onClick={() => setEnabled((e) => ({ ...e, [s.id]: !e[s.id] }))}
-                className={cx("inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors",
-                  on ? "border-accent bg-accent/15 text-accent" : "border-line text-muted hover:text-fg")}>
-                {s.label}
-                <span className="text-xs opacity-80">
-                  {!st || st.state === "loading" ? t("icon.loading") : st.state === "ok" ? st.entries.length : "!"}
-                </span>
-              </button>
-              {st && st.state === "error" && (
-                <button type="button" onClick={() => start(s)} className="ml-1 inline-flex h-8 items-center gap-1 text-xs text-danger hover:underline">
-                  <RotateCcw size={12} />{t("icon.retry")}
-                </button>
-              )}
-            </span>
-          );
-        })}
-      </div>
+      {favicon && <div className="mb-3">{chips}</div>}
 
-      <label className="mb-1 block text-sm font-medium text-fg" htmlFor="icon-search">{t("icon.search")}</label>
-      <TextInput id="icon-search" mono autoFocus autoComplete="off" spellCheck={false} value={query}
+      {!favicon && req.value && (
+        <section className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-line-soft bg-sunken p-3" aria-label={t("icon.current")}>
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center text-fg">
+            <ServiceIcon icon={req.value} size={44} iconStyle="theme" fallback={<ImageIcon size={24} className="text-faint" aria-hidden="true" />} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs text-muted">{t("icon.current")}</span>
+            <span className="block break-all font-mono text-sm text-fg">{req.value}</span>
+            {current && <span className="block text-xs text-muted">{label(current.source)}</span>}
+          </span>
+          {remove}
+        </section>
+      )}
+
+      <label className="mb-1 block text-sm font-medium text-fg" htmlFor="icon-search">{t(!favicon && req.value ? "icon.searchOther" : "icon.search")}</label>
+      <TextInput ref={field} id="icon-search" mono autoFocus autoComplete="off" spellCheck={false} value={query}
         onChange={(e) => search(iconQueryInput(e.target.value))}
-        onKeyDown={(e) => { const first = address ? query : result.items[0]?.value; if (e.key === "Enter" && first) { e.preventDefault(); pick(first); } }}
+        onKeyDown={(e) => { if (e.key === "Enter" && first) { e.preventDefault(); pick(first); } }}
         aria-describedby="icon-search-hint" />
       <p id="icon-search-hint" className="mt-1 text-xs text-muted">{t(favicon ? "favicon.searchHint" : "icon.searchHint")}</p>
+      {!favicon && <div className="mt-3">{chips}</div>}
 
       {Object.values(status).some((s) => s.state === "error") && (
         <p role="alert" className="mt-3 rounded-md border border-danger/50 px-3 py-2 text-sm text-danger">
@@ -194,23 +230,23 @@ function IconPickerDialog({ req, onClose }: { req: PickRequest; onClose: () => v
           </div>
         )
           : !anyEnabled ? <p className="text-sm text-muted">{t("icon.noSource")}</p>
-          : !query ? <p className="text-sm text-muted">{t("icon.typeToSearch")}</p>
+          : !query ? <p className="text-sm text-muted">{t(loading && wanted && typed === null ? "icon.loading" : "icon.typeToSearch")}</p>
           : !result.items.length ? <p className="text-sm text-muted">{loading ? t("icon.loading") : t("icon.noResults")}</p>
           : (
             <>
-              <p className="mb-2 text-xs text-muted">{t("icon.count", { shown: result.items.length, total: result.total })}</p>
+              <p className="mb-2 text-xs text-muted">{typed === null && req.value && `${t("icon.similar")} · `}{t("icon.count", { shown: result.items.length, total: result.total })}</p>
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
                 {result.items.map((e) => (
                   <li key={`${e.source}-${e.key}`}>
                     <button type="button" onClick={() => pick(e.value)} title={`${e.value} (${label(e.source)})`} aria-label={`${e.key} (${label(e.source)})`}
-                      aria-current={e.value === chosen ? "true" : undefined}
+                      aria-current={isCurrent(e) ? "true" : undefined}
                       className={cx("flex h-full w-full flex-col items-center gap-1.5 rounded-lg border bg-sunken px-2 py-3 text-center transition-colors hover:border-accent",
-                        e.value === chosen ? "border-accent ring-2 ring-accent/40" : "border-line-soft")}>
+                        isCurrent(e) ? "border-accent ring-2 ring-accent/40" : "border-line-soft")}>
                       <span className="flex h-10 w-10 items-center justify-center text-fg">
                         <ServiceIcon icon={e.value} name={e.key} size={36} iconStyle="theme" />
                       </span>
                       <span className="w-full truncate text-xs text-fg">{e.key}</span>
-                      <span className="text-[0.8125rem] leading-none text-muted">{label(e.source)}</span>
+                      <span className="text-[0.8125rem] leading-none text-muted">{!favicon && isCurrent(e) ? t("icon.current") : label(e.source)}</span>
                     </button>
                   </li>
                 ))}

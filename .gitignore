@@ -18,8 +18,8 @@ data/
 !.env.example
 *.pem
 *.key
-id_rsa*
-id_ed25519*
+id_*
+*.ppk
 *.bundle
 
 # Backup copies and files of the operating system

@@ -47,8 +47,9 @@ export function resolveIcon(icon: string | undefined | null, dirs: ImageDirs): I
 export function ServiceIcon({ icon, name, size = 32, iconStyle, fallback }: { icon: string; name?: string; size?: number; iconStyle?: string; fallback?: ReactNode }) {
   const dirs = useAuth().imageDirs;
   const info = useMemo(() => resolveIcon(icon, dirs), [icon, dirs]);
-  const [state, setState] = useState<"load" | "ok" | "err">("load");
-  useEffect(() => { setState("load"); }, [info?.url]);
+  /* kept with its address: a cached image loads before an effect could reset the state */
+  const [loaded, setLoaded] = useState<{ url: string; state: "ok" | "err" } | null>(null);
+  const state = loaded && loaded.url === info?.url ? loaded.state : "load";
   const box = { width: size, height: size, flexShrink: 0 };
   /* Array.from keeps an emoji at the start of the name in one piece (slice would cut a surrogate pair) */
   const initials = fallback !== undefined ? <div style={{ ...box, display: "flex", alignItems: "center", justifyContent: "center" }}>{fallback}</div> : (
@@ -56,6 +57,7 @@ export function ServiceIcon({ icon, name, size = 32, iconStyle, fallback }: { ic
       {info && info.local ? "/" : Array.from(name || "?").slice(0, 2).join("").toUpperCase()}</div>
   );
   if (!info || !info.url) return initials;
+  const { url } = info;
   /* The image is loaded by the browser only when it is near the screen (loading="lazy"). A mono icon (mdi, si) is
      then drawn as a mask in the chosen color; the hidden image is only the probe that tells whether it exists. */
   const shown = state === "ok" && !info.mono;
@@ -70,7 +72,7 @@ export function ServiceIcon({ icon, name, size = 32, iconStyle, fallback }: { ic
           WebkitMaskRepeat: "no-repeat", maskRepeat: "no-repeat", WebkitMaskPosition: "center", maskPosition: "center" }} />
       )}
       {state !== "err" && (
-        <img key={info.url} src={info.url} alt="" loading="lazy" decoding="async" onLoad={() => setState("ok")} onError={() => setState("err")}
+        <img key={url} src={url} alt="" loading="lazy" decoding="async" onLoad={() => setLoaded({ url, state: "ok" })} onError={() => setLoaded({ url, state: "err" })}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", opacity: shown ? 1 : 0, pointerEvents: "none" }} />
       )}
     </span>

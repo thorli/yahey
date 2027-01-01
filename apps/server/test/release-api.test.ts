@@ -65,6 +65,12 @@ describe('newer versions of YAHEY!', () => {
     expect(calls).toHaveLength(1);
   });
 
+  it('an answer and a switch at the same time keep each other', async () => {
+    const { direct } = await start();
+    await Promise.all([direct.check(), direct.setAutoCheck(false)]);
+    expect(await direct.view()).toMatchObject({ autoCheck: false, releases: [{ version: '1.0.1' }, { version: '1.0.0' }] });
+  });
+
   it('takes only finished releases with image files, and shortens long notes', async () => {
     const { check } = await start([rel('v2.0.0', { draft: true }), rel('v2.0.1', { prerelease: true }), rel('v2.0.2-beta.1'), rel('nightly'), rel('v2.0.3', { assets: [] }), rel('v2.0.4', { body: null }), null, 7, {},
       rel('1.2.3', { body: `a\u0007b\r\n${'x'.repeat(30000)}` })]);

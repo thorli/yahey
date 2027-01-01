@@ -1,3 +1,4 @@
+import { queue } from '@hpe/core';
 import type { DataStore } from './data-store';
 import { fetchText } from './catalog-update';
 import type { FetchLike } from './catalog-update';
@@ -32,10 +33,13 @@ export function parseReleases(text: string): Release[] {
 export class ReleaseCheck {
   private running: Promise<void> | null = null;
   private failedAt: number | null = null;
+  private readonly turn = queue();
 
   constructor(private readonly data: DataStore, private readonly fetchImpl: FetchLike = fetch as unknown as FetchLike, private readonly log: Logger = SILENT) {}
 
   private stored = () => this.data.readJson<Stored>(FILE, {});
+  /** Two changes at the same time would otherwise lose one of them. */
+  private change = (c: Stored) => this.turn(async () => this.data.writeJson(FILE, { ...(await this.stored()), ...c }));
 
   /** The state; asks GitHub first if that is switched on and due. After a failure not again for an hour: the limit there counts for the whole network. */
   async view(): Promise<ReleaseView> {
@@ -53,7 +57,7 @@ export class ReleaseCheck {
   }
 
   async setAutoCheck(on: boolean): Promise<ReleaseView> {
-    await this.data.writeJson(FILE, { ...(await this.stored()), autoCheck: on });
+    await this.change({ autoCheck: on });
     return this.view();
   }
 
@@ -76,7 +80,7 @@ export class ReleaseCheck {
       this.failedAt = Date.now();
       return;
     }
-    await this.data.writeJson(FILE, { ...(await this.stored()), checkedAt: new Date().toISOString(), releases });
+    await this.change({ checkedAt: new Date().toISOString(), releases });
     this.failedAt = null;
   }
 }

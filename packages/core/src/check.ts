@@ -42,12 +42,14 @@ export function checkConfig(cfg: Config): Finding[] {
     /* homepage looks service groups up by name only, whatever their level. Bookmark groups share one entry in the layout */
     if (groupNames[g.kind].has(g.name)) out.push({ code: g.kind === 'service' ? 'duplicate-group' : 'duplicate-bookmark-group', level: 'warn', groupId: g.id, params: { name: g.name } });
     groupNames[g.kind].add(g.name);
-    const itemNames = new Set<string>();
+    /* homepage finds a service by its name only, a bookmark by name and address */
+    const itemKeys = new Set<string>();
     for (const it of g.items) {
       const add = (code: FindingCode, level: Finding['level'], params: Record<string, string> = {}) =>
         out.push({ code, level, groupId: g.id, itemId: it.id, params: { name: it.name, group: g.name, ...params } });
-      if (itemNames.has(it.name)) add('duplicate-item', 'warn');
-      itemNames.add(it.name);
+      const itemKey = g.kind === 'bookmark' ? `${it.name}-${it.href}` : it.name;
+      if (itemKeys.has(itemKey)) add('duplicate-item', 'warn');
+      itemKeys.add(itemKey);
       if (g.kind === 'bookmark') { if (breaksGroup(it as Bookmark)) add('bad-address', 'warn'); else if (!it.href) add('no-href', 'info'); continue; }
 
       const s = it as Service;

@@ -40,6 +40,14 @@ export const isIconAddress = (input: string): boolean => /^(https?:\/\/|\/)[^\s/
 /** An icon name like sonarr.png or mdi-home, no address. homepage looks names up for icons, but not for the favicon. An .ico may be a file of homepage itself. */
 export const isIconName = (input: string): boolean => /^[^/:{}]+$/.test(input.trim()) && !/\.ico$/i.test(input.trim());
 
+/** Source and search key of an icon name: "mdi-shield-#ff0000" is "shield" of Material Design. Null for addresses and the like. */
+export function parseIconName(icon: string): { source: IconSourceId; key: string } | null {
+  if (!isIconName(icon)) return null;
+  const base = icon.trim().split('-#')[0];
+  const prefixed = /^(mdi|si|sh)-(.+)$/.exec(base);
+  return { source: (prefixed?.[1] ?? 'png') as IconSourceId, key: (prefixed?.[2] ?? base).replace(/\.(png|svg|webp)$/, '') };
+}
+
 /** What the picker's search field keeps while typing: an address as it is, everything else as a search word. */
 export function iconQueryInput(input: string): string {
   const raw = String(input ?? '').trim();

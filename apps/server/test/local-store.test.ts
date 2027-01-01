@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile, chmod } from 'node:fs/promises';
+import { chmod, lstat, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { promises as fs } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -105,6 +105,14 @@ describe('LocalStore.write', () => {
     } finally {
       await rm(outside, { recursive: true, force: true });
     }
+  });
+
+  it('a link whose target is missing is an error, not a missing file', async () => {
+    await symlink(path.join(dir, 'gone'), path.join(dir, 'services.yaml'), 'junction');
+    const s = new LocalStore(dir);
+    await expect(s.read('services.yaml')).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await expect(s.write('services.yaml', 'x')).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    expect((await lstat(path.join(dir, 'services.yaml'))).isSymbolicLink()).toBe(true);
   });
 
   it('writes through a symlink inside the folder into the target file, the link stays', async (ctx) => {

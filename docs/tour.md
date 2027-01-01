@@ -97,21 +97,21 @@ Seventeen of the templates bring some CSS of their own. It goes into a marked bl
 
 Happy with your own look? Save it under **My templates** and go back to it any time, for example after trying something new or to switch between a light and a dark design. A template holds the colours, the style, the background settings and, if you like, your `custom.css`. Of a background picture it only keeps the address, so don't delete the file.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/dark/templates.png"><img src="images/tour/templates.png" alt="Gallery of design templates with small pictures of the dashboard" width="766"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/dark/templates.png"><img src="images/tour/templates.png" alt="Gallery of design templates with small pictures of the dashboard" width="732"></picture></p>
 
-With **Arrangement** you change where things go. You can put services and bookmarks on two tabs, give every group its own tab, make the first group large, close the gaps between the rows or turn your bookmarks into a dock of icons. You try these the same way before you apply one.
+With **Layout** you change where things go. You can put services and bookmarks on two tabs, give every group its own tab, make the first group large, close the gaps between the rows or turn your bookmarks into a dock of icons. You try these the same way before you apply one.
 
-An arrangement replaces the columns, tabs and style of your groups, resets the page width and may change the order of your groups. You can also set all of that yourself, group by group.
+A layout replaces the columns, tabs and style of your groups, resets the page width and may change the order of your groups. You can also set all of that yourself, group by group.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/dark/arrangement.png"><img src="images/tour/arrangement.png" alt="The design area with the five ready-made arrangements" width="766"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/dark/arrangement.png"><img src="images/tour/arrangement.png" alt="The design area with the five ready-made layouts" width="732"></picture></p>
 
 Or make it your own: choose the colours, the cards, the font and the icons under **Colours and style**.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/dark/look.png"><img src="images/tour/look.png" alt="The page Colours and style with picture tiles and colour swatches" width="766"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/dark/look.png"><img src="images/tour/look.png" alt="The page Colours and style with picture tiles and colour swatches" width="732"></picture></p>
 
 Add a **background** picture and make it as strong or as subtle as you like, so you can still read your cards in front of it:
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/dark/background.png"><img src="images/tour/background.png" alt="The page Background with sliders for visibility, blur, saturation and brightness" width="766"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/dark/background.png"><img src="images/tour/background.png" alt="The page Background with sliders for visibility, blur, saturation and brightness" width="732"></picture></p>
 
 <p align="right"><a href="#a-tour-of-yahey">↑ back to top</a></p>
 
@@ -121,7 +121,7 @@ If the templates aren't enough, write your own CSS and see right away what it do
 
 A few other things look different in the preview. `@import`, rules for homepage's utility classes (such as `.text-xl`) and fonts from other hosts have no effect there. Media queries follow the width of your browser window.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/dark/css-js.png"><img src="images/tour/css-js.png" alt="Editor for custom.css" width="766"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/dark/css-js.png"><img src="images/tour/css-js.png" alt="Editor for custom.css" width="732"></picture></p>
 
 <p align="right"><a href="#a-tour-of-yahey">↑ back to top</a></p>
 
@@ -135,7 +135,7 @@ Add a service without looking up a single key. You fill in the name, the link an
 
 ## Pick an icon
 
-Find the right icon without leaving the editor. You search Dashboard Icons, Material Design Icons, Simple Icons and selfh.st all at once, and YAHEY! already starts with the name of your service. You can also use any picture from the web, or upload your own if you've set up the [picture folders](#set-up-and-connect).
+Find the right icon without leaving the editor. You search Dashboard Icons, Material Design Icons, Simple Icons and selfh.st all at once, and YAHEY! already starts with the name of your service. If an icon is set, you see it at the top, with similar ones below. You can also use any picture from the web, or upload your own if you've set up the [picture folders](#set-up-and-connect).
 
 The picture for the browser tab, the favicon, has the same search under Settings → General. It shows you beforehand how the icon looks in a light and a dark tab.
 
